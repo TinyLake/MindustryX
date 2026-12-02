@@ -21,8 +21,10 @@ index 7c76478fe49ea41e28566ceda986bdbc948c0cbe..6390852b9ca305a12dda8eeac8b0af02
 --- a/android/AndroidManifest.xml
 +++ b/android/AndroidManifest.xml
 @@ -6,6 +6,7 @@
-     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
-     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+            android:maxSdkVersion="29" />
+     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
      <uses-permission android:name="android.permission.INTERNET"/>
 +    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" /> <!-- MDTX -->
  
