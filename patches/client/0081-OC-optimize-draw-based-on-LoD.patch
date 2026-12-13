@@ -1,0 +1,671 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: way-zer <himc.wicp@gmail.com>
+Date: Sun, 13 Dec 2026 17:40:14 +0800
+Subject: [PATCH] OC: optimize draw based on LoD
+
+---
+ core/src/mindustry/content/Fx.java             |  8 ++++++++
+ core/src/mindustry/entities/Effect.java        |  4 ++++
+ .../mindustry/entities/comp/BuildingComp.java  |  4 ++--
+ core/src/mindustry/graphics/BlockRenderer.java |  4 ++--
+ core/src/mindustry/graphics/Drawf.java         |  8 +++++---
+ .../mindustry/graphics/OverlayRenderer.java    | 18 ++++++++++--------
+ core/src/mindustry/graphics/Trail.java         |  7 ++++---
+ core/src/mindustry/type/UnitType.java          |  6 ++++--
+ core/src/mindustry/type/Weapon.java            |  4 ++--
+ core/src/mindustry/type/Weather.java           | 12 +++++++++---
+ .../world/blocks/defense/MendProjector.java    |  4 ++--
+ .../distribution/BufferedItemBridge.java       |  6 +++---
+ .../world/blocks/distribution/Conveyor.java    |  4 ++++
+ .../distribution/DirectionalUnloader.java      |  7 ++++++-
+ .../world/blocks/distribution/Duct.java        |  4 +++-
+ .../world/blocks/distribution/DuctRouter.java  |  7 ++++++-
+ .../world/blocks/distribution/ItemBridge.java  |  6 +++---
+ .../world/blocks/distribution/Junction.java    |  4 ++--
+ .../world/blocks/distribution/Router.java      |  6 +++---
+ .../world/blocks/distribution/Sorter.java      |  7 ++++++-
+ .../blocks/distribution/StackConveyor.java     |  9 +++++++--
+ .../world/blocks/power/PowerNode.java          |  4 ++--
+ .../world/blocks/sandbox/ItemSource.java       |  7 ++++++-
+ .../world/blocks/storage/Unloader.java         |  5 ++++-
+ .../blocks/units/UnitCargoUnloadPoint.java     |  7 ++++++-
+ 25 files changed, 113 insertions(+), 49 deletions(-)
+
+diff --git a/core/src/mindustry/content/Fx.java b/core/src/mindustry/content/Fx.java
+index b49e251c32ef518dd70072a9b680b668796a2255..ca3f42632bbe3604ead42e9d83b1bee73472c839 100644
+--- a/core/src/mindustry/content/Fx.java
++++ b/core/src/mindustry/content/Fx.java
+@@ -2990,4 +2990,12 @@ public class Fx{
+ 
+         Draw.reset();
+     });
++
++    static{
++        //MDTX: 装饰性特效，缩出到 Lod L1 之后不再生成
++        for(Effect effect : new Effect[]{smoke, fallSmoke, steam, ventSteam, vapor, vaporSmall, steamCoolSmoke, smokePuff,
++        reactorsmoke, producesmoke, smeltsmoke, coalSmeltsmoke, formsmoke, magmasmoke, bubble, unitDust}){
++            effect.decorative = true;
++        }
++    }
+ }
+diff --git a/core/src/mindustry/entities/Effect.java b/core/src/mindustry/entities/Effect.java
+index 50e73c5b7eb9c029c26a09a700fac4298b9d16da..764e9426bb79c2c5d134a56e42f6266607e21d5a 100644
+--- a/core/src/mindustry/entities/Effect.java
++++ b/core/src/mindustry/entities/Effect.java
+@@ -40,6 +40,8 @@ public class Effect{
+     public boolean followParent = true;
+     /** If this and followParent are true, the effect will offset and rotate with the parent's rotation. */
+     public boolean rotWithParent;
++    /** If true, this effect is decorative and is not created when zoomed out past LOD level 1. */
++    public boolean decorative;
+ 
+     public float layer = Layer.effect;
+     public float layerDuration;
+@@ -141,6 +143,8 @@ public class Effect{
+ 
+     public boolean shouldCreate(){
+         return !headless && this != Fx.none && Vars.renderer.enableEffects
++        //MDTX: decorative effects are not created when zoomed out
++        && (Lod.l1 || !decorative)
+         //MDTX: hidden effects in buildings with low render level
+         && (RenderExt.blockRenderLevel > 1 || LogicExt.currentBuilding == null);
+     }
+diff --git a/core/src/mindustry/entities/comp/BuildingComp.java b/core/src/mindustry/entities/comp/BuildingComp.java
+index 816df316f730f5ddede707836d93a9d396e8be02..54467af38b7e09eab8ac6fd0161567a39bd20895 100644
+--- a/core/src/mindustry/entities/comp/BuildingComp.java
++++ b/core/src/mindustry/entities/comp/BuildingComp.java
+@@ -1238,10 +1238,10 @@ abstract class BuildingComp implements Posc, Teamc, Healthc, Buildingc, Timerc,
+     }
+ 
+     public void drawCracks(){
+-        if(!block.drawCracks || !damaged() || block.size > BlockRenderer.maxCrackSize) return;
++        if(!block.drawCracks || !Lod.l1 || !damaged() || block.size > BlockRenderer.maxCrackSize) return;
+         int id = pos();
+         TextureRegion region = renderer.blocks.cracks[block.size - 1][Mathf.clamp((int)((1f - healthf()) * BlockRenderer.crackRegions), 0, BlockRenderer.crackRegions-1)];
+-        Draw.colorl(0.2f, 0.1f + (1f - healthf())* 0.6f);
++        Draw.colorl(0.2f, (0.1f + (1f - healthf())* 0.6f) * Lod.alpha1);
+         //TODO could be random, flipped, pseudorandom, etc
+         Draw.rect(region, x, y, (id%4)*90);
+         Draw.color();
+diff --git a/core/src/mindustry/graphics/BlockRenderer.java b/core/src/mindustry/graphics/BlockRenderer.java
+index f6b85cbc55db3f1c47f598c0a8303a9112be5343..14a32582f1c841a285d21a11a06211390de62593 100644
+--- a/core/src/mindustry/graphics/BlockRenderer.java
++++ b/core/src/mindustry/graphics/BlockRenderer.java
+@@ -762,10 +762,10 @@ public class BlockRenderer{
+                         build.drawTeam();
+                     }
+                     if(build.team == player.team() || RenderExt.showOtherInfo){
+-                        if(renderer.drawStatus && block.hasConsumers){
++                        if(renderer.drawStatus && Lod.l2 && block.hasConsumers){
+                             build.drawStatus();
+                         }
+-                        if(RenderExt.drawBlockDisabled && !build.enabled){
++                        if(RenderExt.drawBlockDisabled && Lod.l2 && !build.enabled){
+                             Draw.z(Layer.power + 1);
+                             build.drawDisabled();
+                         }
+diff --git a/core/src/mindustry/graphics/Drawf.java b/core/src/mindustry/graphics/Drawf.java
+index 377b15c9e23a89a776817f002e35135e6546041b..daef1f9a06cbb9ed8b90a5af461946e5dbf308e5 100644
+--- a/core/src/mindustry/graphics/Drawf.java
++++ b/core/src/mindustry/graphics/Drawf.java
+@@ -562,10 +562,11 @@ public class Drawf{
+     }
+ 
+     public static void construct(float x, float y, TextureRegion region, Color color, float rotation, float progress, float alpha, float time){
++        if(!Lod.l2) return;
+         Shaders.build.region = region;
+         Shaders.build.progress = progress;
+         Shaders.build.color.set(color);
+-        Shaders.build.color.a = alpha;
++        Shaders.build.color.a = alpha * Lod.alpha2;
+         Shaders.build.time = -time / 20f;
+ 
+         Draw.shader(Shaders.build);
+@@ -584,10 +585,11 @@ public class Drawf{
+     }
+ 
+     public static void construct(Building t, TextureRegion region, Color color, float rotation, float progress, float alpha, float time, float size){
++        if(!Lod.l2) return;
+         Shaders.build.region = region;
+         Shaders.build.progress = progress;
+         Shaders.build.color.set(color);
+-        Shaders.build.color.a = alpha;
++        Shaders.build.color.a = alpha * Lod.alpha2;
+         Shaders.build.time = -time / 20f;
+ 
+         Draw.shader(Shaders.build);
+@@ -595,7 +597,7 @@ public class Drawf{
+         Draw.shader();
+ 
+         Draw.color(Pal.accent);
+-        Draw.alpha(alpha);
++        Draw.alpha(alpha * Lod.alpha2);
+ 
+         Lines.lineAngleCenter(t.x + Mathf.sin(time, 20f, size / 2f), t.y, 90, size);
+ 
+diff --git a/core/src/mindustry/graphics/OverlayRenderer.java b/core/src/mindustry/graphics/OverlayRenderer.java
+index ffce045b0c82955ff0c398d7aed265692432ac29..11eb0da175c5baae97a21d7f1b8beb006a717ed0 100644
+--- a/core/src/mindustry/graphics/OverlayRenderer.java
++++ b/core/src/mindustry/graphics/OverlayRenderer.java
+@@ -188,19 +188,21 @@ public class OverlayRenderer{
+                 state.teams.eachEnemyCore(player.team(), core -> {
+                     //it must be clear that there is a core here.
+                     float br = state.rules.buildRadius(core.team);
+-                    if(/*core.wasVisible && */br > 0f && Core.camera.bounds(Tmp.r1).overlaps(Tmp.r2.setCentered(core.x, core.y, br * 2f))){
+-                        Draw.color(Color.darkGray, 0.7f);
++                    if(/*core.wasVisible && */br > 0f && Lod.l2 && Core.camera.bounds(Tmp.r1).overlaps(Tmp.r2.setCentered(core.x, core.y, br * 2f))){
++                        Draw.color(Color.darkGray, 0.7f * Lod.alpha2);
+                         Lines.circle(core.x, core.y - 2, br);
+                         Draw.color(Pal.accent, core.team.color, 0.2f + Mathf.absin(Time.time, 10f, 0.5f));
++                        Draw.alpha(Lod.alpha2);
+                         Lines.circle(core.x, core.y, br);
+                     }
+                 });
+                 player.team().cores().each(core -> {
+                     float br = state.rules.buildRadius(core.team);
+-                    if(br > 0f && state.rules.pvp && Core.camera.bounds(Tmp.r1).overlaps(Tmp.r2.setCentered(core.x, core.y, state.rules.enemyCoreBuildRadius * 2f))){
+-                        Draw.color(Color.darkGray, 0.4f);
++                    if(br > 0f && state.rules.pvp && Lod.l2 && Core.camera.bounds(Tmp.r1).overlaps(Tmp.r2.setCentered(core.x, core.y, state.rules.enemyCoreBuildRadius * 2f))){
++                        Draw.color(Color.darkGray, 0.4f * Lod.alpha2);
+                         Lines.circle(core.x, core.y - 2, br);
+                         Draw.color(Pal.accent, core.team.color, 0.0f + Mathf.absin(Time.time, 10f, 0.5f));
++                        Draw.alpha(Lod.alpha2);
+                         Lines.circle(core.x, core.y, br);
+                     }
+                 });
+@@ -213,7 +215,7 @@ public class OverlayRenderer{
+         if(state.hasSpawns()){
+             for(Tile tile : spawner.getSpawns()){
+                 if(tile.within(player.x, player.y, state.rules.dropZoneRadius + spawnerMargin)){
+-                    Draw.alpha(Mathf.clamp(1f - (player.dst(tile) - state.rules.dropZoneRadius) / spawnerMargin));
++                    Draw.alpha(Mathf.clamp(1f - (player.dst(tile) - state.rules.dropZoneRadius) / spawnerMargin) * Lod.alpha2);
+                     Lines.dashCircle(tile.worldx(), tile.worldy(), state.rules.dropZoneRadius);
+                 }
+             }
+@@ -246,8 +248,8 @@ public class OverlayRenderer{
+         input.drawOverSelect();
+ 
+         //单位射程
+-        if(ui.hudfrag.blockfrag.hover() instanceof Unit unit){
+-            Draw.color(unit.team.color);
++        if(Lod.l2 && ui.hudfrag.blockfrag.hover() instanceof Unit unit){
++            Draw.color(unit.team.color, Lod.alpha2);
+             Lines.dashCircle(unit.x, unit.y, unit.type.range);
+             Draw.color();
+         }
+@@ -258,7 +260,7 @@ public class OverlayRenderer{
+             if(!unit.within(build, unit.hitSize * 2f)){
+                 Drawf.arrow(unit.x, unit.y, build.x, build.y, unit.hitSize *2f, 4f);
+             }
+-			Draw.color(Pal.accent);
++            Draw.color(Pal.accent, Lod.alpha1);
+             Lines.line(unit.x, unit.y, build.x, build.y);
+             Draw.color();
+         }
+diff --git a/core/src/mindustry/graphics/Trail.java b/core/src/mindustry/graphics/Trail.java
+index 6fef429cb2ea423b7dff9eeb3ba55fbfd91844e6..a93cc7ce800744f25a0e315db6d791fd0cd1cce1 100644
+--- a/core/src/mindustry/graphics/Trail.java
++++ b/core/src/mindustry/graphics/Trail.java
+@@ -39,8 +39,8 @@ public class Trail{
+     }
+ 
+     public void drawCap(Color color, float width){
+-        if(points.size > 0){
+-            Draw.color(color);
++        if(points.size > 0 && Lod.l1){
++            Draw.color(color, color.a * Lod.alpha1);
+             float[] items = points.items;
+             int i = points.size - 3;
+             float x1 = items[i], y1 = items[i + 1], w1 = items[i + 2], w = w1 * width / (points.size/3) * i/3f * 2f;
+@@ -51,7 +51,8 @@ public class Trail{
+     }
+ 
+     public void draw(Color color, float width){
+-        Draw.color(color);
++        if(!Lod.l1) return;
++        Draw.color(color, color.a * Lod.alpha1);
+         float[] items = points.items;
+         float lastAngle = this.lastAngle;
+         float size = width / (points.size / 3);
+diff --git a/core/src/mindustry/type/UnitType.java b/core/src/mindustry/type/UnitType.java
+index 17b86dcc8faa2f9d10e9b5f99ddf8338702f6d11..eb3425593d74a4fed69f2ad35cd4135a1a70a627 100644
+--- a/core/src/mindustry/type/UnitType.java
++++ b/core/src/mindustry/type/UnitType.java
+@@ -1762,7 +1762,8 @@ public class UnitType extends UnlockableContent implements Senseable{
+     }
+ 
+     public void drawSoftShadow(float x, float y, float rotation, float alpha){
+-        Draw.color(0, 0, 0, 0.4f * alpha);
++        if(!Lod.l1) return;
++        Draw.color(0, 0, 0, 0.4f * alpha * Lod.alpha1);
+         float rad = 1.6f;
+         float size = Math.max(region.width, region.height) * region.scl() * softShadowScl;
+         Draw.rect(softShadowRegion, x, y, size * rad * Draw.xscl, size * rad * Draw.yscl, rotation - 90);
+@@ -1770,6 +1771,7 @@ public class UnitType extends UnlockableContent implements Senseable{
+     }
+ 
+     public void drawItems(Unit unit){
++        if(!Lod.l2) return;
+         applyColor(unit);
+ 
+         //draw back items
+@@ -1791,7 +1793,7 @@ public class UnitType extends UnlockableContent implements Senseable{
+             unit.y + Angles.trnsy(unit.rotation + 180f, itemOffsetY),
+             size, size);
+ 
+-            if(RenderExt.unitItemCarried || (unit.isLocal() && !renderer.pixelate)){
++            if((RenderExt.unitItemCarried && Lod.l2) || (unit.isLocal() && !renderer.pixelate)){
+                 float z = Draw.z();
+                 Draw.z(z + .01f); // Remove this if you enjoy 1000 texture swaps
+                 Fonts.outline.draw(unit.stack.amount + "",
+diff --git a/core/src/mindustry/type/Weapon.java b/core/src/mindustry/type/Weapon.java
+index e3fa7644e3bee4bb3f1bce24c960c660f57d3035..0049c885191f2f358acdb1e99aa77d9b518f8f85 100644
+--- a/core/src/mindustry/type/Weapon.java
++++ b/core/src/mindustry/type/Weapon.java
+@@ -302,7 +302,7 @@ public class Weapon implements Cloneable{
+ 
+         Draw.xscl = 1f;
+ 
+-        if (mount.shoot && RenderExt.unitWeaponTargetLine){
++        if (mount.shoot && RenderExt.unitWeaponTargetLine && Lod.l1){
+             if(mount.aimX !=0 && mount.aimY != 0  && Mathf.len(mount.aimX - wx, mount.aimY - wy) <= 1200f){
+                 Draw.z(z + 1f);
+                 Lines.stroke(1f);
+@@ -311,7 +311,7 @@ public class Weapon implements Cloneable{
+                 } else {
+                     Draw.color(unit.team.color);
+                 }
+-                Draw.alpha(0.8f);
++                Draw.alpha(0.8f * Lod.alpha1);
+                 Lines.line(wx, wy, mount.aimX, mount.aimY);
+                 if(!(unit.controller() instanceof Player) || Core.settings.getInt("unitTargetType") == 0)
+                     Lines.spikes(mount.aimX, mount.aimY, 4f, 4f, 4, (float)(Math.atan((mount.aimX - wx) / (mount.aimY - wy) * Mathf.doubleRadDeg)) + 45f);
+diff --git a/core/src/mindustry/type/Weather.java b/core/src/mindustry/type/Weather.java
+index bc41dce32db91d354c53a2982c939691c68ce544..6904d6a454dd6e6767738b35922c3855a393dcf9 100644
+--- a/core/src/mindustry/type/Weather.java
++++ b/core/src/mindustry/type/Weather.java
+@@ -123,7 +123,7 @@ public class Weather extends UnlockableContent{
+         rand.setSeed(0);
+         world.getQuadBounds(Tmp.r1).grow(sizeMax * 1.5f);
+         Core.camera.bounds(Tmp.r2);
+-        int total = (int)(Tmp.r1.area() / density * intensity);
++        int total = (int)(Tmp.r1.area() / density * intensity * lodDensity());
+ 
+         for(int i = 0; i < total; i++){
+             float scl = rand.random(0.5f, 1f);
+@@ -158,7 +158,7 @@ public class Weather extends UnlockableContent{
+ 
+         world.getQuadBounds(Tmp.r1).grow(padding);
+         Core.camera.bounds(Tmp.r2);
+-        int total = (int)(Tmp.r1.area() / density * intensity);
++        int total = (int)(Tmp.r1.area() / density * intensity * lodDensity());
+         Lines.stroke(stroke);
+         float alpha = Draw.getColorAlpha();
+ 
+@@ -187,7 +187,7 @@ public class Weather extends UnlockableContent{
+     public static void drawSplashes(TextureRegion[] splashes, float padding, float density, float intensity, float opacity, float timeScale, float stroke, Color color, Liquid splasher){
+         world.getQuadBounds(Tmp.r1).grow(padding);
+         Core.camera.bounds(Tmp.r2);
+-        int total = (int)(Tmp.r1.area() / density * intensity) / 2;
++        int total = (int)(Tmp.r1.area() / density * intensity * lodDensity()) / 2;
+         Lines.stroke(stroke);
+         rand.setSeed(0);
+ 
+@@ -229,6 +229,12 @@ public class Weather extends UnlockableContent{
+         }
+     }
+ 
++    /** 缩出时按 Lod 档位降低粒子密度，而不是直接关闭天气；档内 total 保持不变 */
++    private static float lodDensity(){
++        if(!Lod.l2) return 0.2f;
++        return Lod.l1 ? 1f : 0.6f;
++    }
++
+     public static void drawNoiseLayers(Texture noise, Color color, float noisescl, float opacity, float baseSpeed, float intensity, float vwindx, float vwindy,
+                                     int layers, float layerSpeedM, float layerAlphaM, float layerSclM, float layerColorM){
+         NoiseEffect.drawNoiseLayers(noise, color, noisescl, opacity, baseSpeed, intensity, vwindx, vwindy, layers, layerSpeedM, layerAlphaM, layerSclM, layerColorM);
+diff --git a/core/src/mindustry/world/blocks/defense/MendProjector.java b/core/src/mindustry/world/blocks/defense/MendProjector.java
+index 93cc61b4a1e2a4814d3197aaf4789712ec525ade..c1d7fa8e4e7c4605bc7b0c1acb8c7b8df3d4ea32 100644
+--- a/core/src/mindustry/world/blocks/defense/MendProjector.java
++++ b/core/src/mindustry/world/blocks/defense/MendProjector.java
+@@ -158,10 +158,10 @@ public class MendProjector extends Block{
+         @Override
+         public void draw(){
+             float realRange = range + phaseHeat * phaseRangeBoost;
+-            if(status() == BlockStatus.active && RenderExt.mendZoneTransparency > 0.02f){
++            if(status() == BlockStatus.active && Lod.l2 && RenderExt.mendZoneTransparency > 0.02f){
+                 var c = Tmp.c1.set(baseColor);
+                 if(phaseHeat > 0) c.lerp(phaseColor, 0.5f);
+-                Draw.color(c, RenderExt.mendZoneTransparency);
++                Draw.color(c, RenderExt.mendZoneTransparency * Lod.alpha2);
+                 Lines.dashCircle(x, y, realRange);
+             }
+             float f = 1f - (Time.time / 100f) % 1f;
+diff --git a/core/src/mindustry/world/blocks/distribution/BufferedItemBridge.java b/core/src/mindustry/world/blocks/distribution/BufferedItemBridge.java
+index c60fffbbdcb8db5cfb9fceb7f275d55e2b7316b2..73b50c4847ef46bdffff43a85857302bc9920964 100644
+--- a/core/src/mindustry/world/blocks/distribution/BufferedItemBridge.java
++++ b/core/src/mindustry/world/blocks/distribution/BufferedItemBridge.java
+@@ -64,7 +64,7 @@ public class BufferedItemBridge extends ItemBridge{
+         public void draw(){
+             super.draw();
+ 
+-            if(RenderExt.hiddenItemTransparency > 0){
++            if(RenderExt.hiddenItemTransparency > 0 && Lod.l1){
+                 Draw.z(Layer.power + 0.1f);
+                 Tile other = world.tile(link);
+ 
+@@ -92,7 +92,7 @@ public class BufferedItemBridge extends ItemBridge{
+                     float time = buffer.getTime(i);
+                     float p = Math.min(((Time.time - time) * timeScale / speed), (float)(bufferCapacity - i) / bufferCapacity);
+ 
+-                    Draw.alpha(RenderExt.hiddenItemTransparency / 100f);
++                    Draw.alpha(RenderExt.hiddenItemTransparency / 100f * Lod.alpha1);
+                     Draw.rect(item.fullIcon, Mathf.lerp(begx, endx, p), Mathf.lerp(begy, endy, p), 4f, 4f);
+                 }
+             }
+@@ -112,4 +112,4 @@ public class BufferedItemBridge extends ItemBridge{
+             buffer.read(read);
+         }
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/core/src/mindustry/world/blocks/distribution/Conveyor.java b/core/src/mindustry/world/blocks/distribution/Conveyor.java
+index feebf21dd352470c4b8b75af2cff4f516043999f..9c279bf931147b7ef100f1d88cb64d3eeb9d8f65 100644
+--- a/core/src/mindustry/world/blocks/distribution/Conveyor.java
++++ b/core/src/mindustry/world/blocks/distribution/Conveyor.java
+@@ -159,7 +159,10 @@ public class Conveyor extends Block implements Autotiler{
+ 
+             Draw.rect(regions[blendbits][frame], x, y, tilesize * blendsclx, tilesize * blendscly, rotation * 90);
+ 
++            //MDTX: 物品按数量循环绘制，缩出时整段跳过
++            if(!Lod.l1)return;
+             Draw.z(Layer.block - 0.1f);
++            Draw.alpha(Lod.alpha1);
+             float layer = Layer.block - 0.1f, wwidth = world.unitWidth(), wheight = world.unitHeight(), scaling = 0.01f;
+ 
+             for(int i = 0; i < len; i++){
+@@ -175,6 +178,7 @@ public class Conveyor extends Block implements Autotiler{
+                 Draw.z(layer + (ix / wwidth + iy / wheight) * scaling);
+                 Draw.rect(item.fullIcon, ix, iy, itemSize, itemSize);
+             }
++            Draw.color();
+         }
+ 
+         @Override
+diff --git a/core/src/mindustry/world/blocks/distribution/DirectionalUnloader.java b/core/src/mindustry/world/blocks/distribution/DirectionalUnloader.java
+index 257662a819acd141414f9da9d8ade0e6abffa435..e7cd12a7c1c8fe01877fe04e8c18ca9660be4024 100644
+--- a/core/src/mindustry/world/blocks/distribution/DirectionalUnloader.java
++++ b/core/src/mindustry/world/blocks/distribution/DirectionalUnloader.java
+@@ -8,6 +8,7 @@ import mindustry.annotations.Annotations.*;
+ import mindustry.entities.*;
+ import mindustry.entities.units.*;
+ import mindustry.gen.*;
++import mindustry.graphics.Lod;
+ import mindustry.type.*;
+ import mindustry.world.*;
+ import mindustry.world.blocks.*;
+@@ -130,7 +131,11 @@ public class DirectionalUnloader extends Block{
+                 Draw.color(unloadItem.color);
+                 Draw.rect(centerRegion, x, y);
+                 Draw.color();
+-                if(RenderExt.arcChoiceUiIcon) Draw.rect(unloadItem.fullIcon, x, y,4f,4f);
++                if(RenderExt.arcChoiceUiIcon && Lod.l2){
++                    Draw.alpha(Lod.alpha2);
++                    Draw.rect(unloadItem.fullIcon, x, y,4f,4f);
++                    Draw.color();
++                }
+             }else{
+                 Draw.rect(arrowRegion, x, y, rotdeg());
+             }
+diff --git a/core/src/mindustry/world/blocks/distribution/Duct.java b/core/src/mindustry/world/blocks/distribution/Duct.java
+index 70cad01008a286c1a366e3cc3935594b4d273282..2bdb84e01e57f95e03437f01d0b9369e17c34638 100644
+--- a/core/src/mindustry/world/blocks/distribution/Duct.java
++++ b/core/src/mindustry/world/blocks/distribution/Duct.java
+@@ -163,13 +163,15 @@ public class Duct extends Block implements Autotiler{
+             }
+ 
+             //draw item
+-            if(!under && current != null){
++            if(!under && current != null && Lod.l2){
+                 Draw.z(Layer.blockUnder + 0.1f);
++                Draw.alpha(Lod.alpha2);
+                 Tmp.v1.set(Geometry.d4x(recDir) * tilesize / 2f, Geometry.d4y(recDir) * tilesize / 2f)
+                 .lerp(Geometry.d4x(r) * tilesize / 2f, Geometry.d4y(r) * tilesize / 2f,
+                 Mathf.clamp((progress + 1f) / (2f - 1f/speed)));
+ 
+                 Draw.rect(current.fullIcon, x + Tmp.v1.x, y + Tmp.v1.y, itemSize, itemSize);
++                Draw.color();
+             }
+ 
+             Draw.scl(xscl, yscl);
+diff --git a/core/src/mindustry/world/blocks/distribution/DuctRouter.java b/core/src/mindustry/world/blocks/distribution/DuctRouter.java
+index 16fc618d7b139d7efd6ff6be4f89987ab245ed02..ef7ac01e73474dcabc54e32bbd4a5d0bdbe6c726 100644
+--- a/core/src/mindustry/world/blocks/distribution/DuctRouter.java
++++ b/core/src/mindustry/world/blocks/distribution/DuctRouter.java
+@@ -8,6 +8,7 @@ import mindustry.annotations.Annotations.*;
+ import mindustry.entities.*;
+ import mindustry.entities.units.*;
+ import mindustry.gen.*;
++import mindustry.graphics.Lod;
+ import mindustry.type.*;
+ import mindustry.world.*;
+ import mindustry.world.blocks.*;
+@@ -87,7 +88,11 @@ public class DuctRouter extends Block{
+                 Draw.color(sortItem.color);
+                 Draw.rect("center", x, y);
+                 Draw.color();
+-                if(RenderExt.arcChoiceUiIcon) Draw.rect(sortItem.fullIcon, x, y,4f,4f);
++                if(RenderExt.arcChoiceUiIcon && Lod.l2){
++                    Draw.alpha(Lod.alpha2);
++                    Draw.rect(sortItem.fullIcon, x, y,4f,4f);
++                    Draw.color();
++                }
+             }else{
+                 Draw.rect(topRegion, x, y, rotdeg());
+             }
+diff --git a/core/src/mindustry/world/blocks/distribution/ItemBridge.java b/core/src/mindustry/world/blocks/distribution/ItemBridge.java
+index a7713dbfa9f3fb0e478892cb48feaa66c3486585..fb0ceec010f5306c55e7fd76956f12b9ad804b6f 100644
+--- a/core/src/mindustry/world/blocks/distribution/ItemBridge.java
++++ b/core/src/mindustry/world/blocks/distribution/ItemBridge.java
+@@ -386,9 +386,9 @@ public class ItemBridge extends Block{
+             super.draw();
+ 
+             //draw each item this bridge have
+-            if(items != null && RenderExt.hiddenItemTransparency > 0){
++            if(items != null && RenderExt.hiddenItemTransparency > 0 && Lod.l1){
+                 Draw.z(Layer.power + 0.1f);
+-                Draw.color(Color.white, RenderExt.hiddenItemTransparency / 100f);
++                Draw.color(Color.white, RenderExt.hiddenItemTransparency / 100f * Lod.alpha1);
+                 int loti = 0;
+                 for(int iid = 0; iid < items.length(); iid++){
+                     for(int itemid = 1; itemid <= items.get(iid); itemid++){
+@@ -566,4 +566,4 @@ public class ItemBridge extends Block{
+             return checkAccept(source, world.tile(link));
+         }
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/core/src/mindustry/world/blocks/distribution/Junction.java b/core/src/mindustry/world/blocks/distribution/Junction.java
+index a37c570a3b5564e7e6eb733c6ca1db13a9e84a6d..120c02cc89c3dc8afcee20c01c04a1f46059050b 100644
+--- a/core/src/mindustry/world/blocks/distribution/Junction.java
++++ b/core/src/mindustry/world/blocks/distribution/Junction.java
+@@ -101,9 +101,9 @@ public class Junction extends Block{
+         @Override
+         public void draw(){
+             super.draw();
+-            if(RenderExt.hiddenItemTransparency > 0){
++            if(RenderExt.hiddenItemTransparency > 0 && Lod.l1){
+                 Draw.z(Layer.power + 0.1f);
+-                Draw.color(Color.white, RenderExt.hiddenItemTransparency / 100f);
++                Draw.color(Color.white, RenderExt.hiddenItemTransparency / 100f * Lod.alpha1);
+                 for(int dir = 0; dir < 4; dir++){
+                     float
+                     endx = x + Geometry.d4(dir).x * tilesize / 2f + Geometry.d4(dir + 1).x * tilesize / 4f,
+diff --git a/core/src/mindustry/world/blocks/distribution/Router.java b/core/src/mindustry/world/blocks/distribution/Router.java
+index 9741b417cdce460e739400bd80c520e07965df07..175daff86b8b92ea34da9f40c3753eb50fc50b95 100644
+--- a/core/src/mindustry/world/blocks/distribution/Router.java
++++ b/core/src/mindustry/world/blocks/distribution/Router.java
+@@ -143,7 +143,7 @@ public class Router extends Block{
+         public void draw(){
+             super.draw();
+ 
+-            if(RenderExt.hiddenItemTransparency > 0){
++            if(RenderExt.hiddenItemTransparency > 0 && Lod.l2){
+                 Building target = lastItem == null ? null : getTileTarget(lastItem, lastInput, false);
+                 if(target != null) lastTarget = target.tile;
+ 
+@@ -162,9 +162,9 @@ public class Router extends Block{
+                     float z = Draw.z();
+                     Draw.z(Layer.power + 0.1f);
+                     // reflow hint
+-                    Draw.color(lastInput != null && lastInput == lastTarget ? Pal.remove : Color.white, RenderExt.hiddenItemTransparency / 100f);
++                    Draw.color(lastInput != null && lastInput == lastTarget ? Pal.remove : Color.white, RenderExt.hiddenItemTransparency / 100f * Lod.alpha2);
+                     Draw.rect(lastItem.fullIcon, itemX, itemY, itemSize, itemSize);
+-                    Draw.reset();
++                    Draw.color();
+                     Draw.z(z);
+                 }
+             }
+diff --git a/core/src/mindustry/world/blocks/distribution/Sorter.java b/core/src/mindustry/world/blocks/distribution/Sorter.java
+index 141dea69418a7d1ce0359c7a0591b8d5d104194e..4f0952cf2e7adc88dd9ae5196144e5eceb1e0c61 100644
+--- a/core/src/mindustry/world/blocks/distribution/Sorter.java
++++ b/core/src/mindustry/world/blocks/distribution/Sorter.java
+@@ -9,6 +9,7 @@ import arc.util.io.*;
+ import mindustry.annotations.Annotations.*;
+ import mindustry.entities.units.*;
+ import mindustry.gen.*;
++import mindustry.graphics.Lod;
+ import mindustry.type.*;
+ import mindustry.world.*;
+ import mindustry.world.blocks.*;
+@@ -82,7 +83,11 @@ public class Sorter extends Block{
+                 Draw.color(sortItem.color);
+                 Fill.square(x, y, tilesize/2f - 0.00001f);
+                 Draw.color();
+-                if(RenderExt.arcChoiceUiIcon) Draw.rect(sortItem.fullIcon, x, y,4f,4f);
++                if(RenderExt.arcChoiceUiIcon && Lod.l2){
++                    Draw.alpha(Lod.alpha2);
++                    Draw.rect(sortItem.fullIcon, x, y,4f,4f);
++                    Draw.color();
++                }
+             }
+ 
+             super.draw();
+diff --git a/core/src/mindustry/world/blocks/distribution/StackConveyor.java b/core/src/mindustry/world/blocks/distribution/StackConveyor.java
+index d12b2bca045d55a63c9f199fb194c3716c66fb52..53fabe67c88766e53746e13be5178ff0e0783741 100644
+--- a/core/src/mindustry/world/blocks/distribution/StackConveyor.java
++++ b/core/src/mindustry/world/blocks/distribution/StackConveyor.java
+@@ -186,8 +186,13 @@ public class StackConveyor extends Block implements Autotiler{
+             Draw.rect(stackRegion, Tmp.v1.x, Tmp.v1.y, Mathf.lerp(a, b, Interp.smooth.apply(1f - Mathf.clamp(cooldown * 2, 0f, 1f))));
+ 
+             //item
+-            float size = itemSize * Mathf.lerp(Math.min((float)items.total() / itemCapacity, 1), 1f, 0.4f);
+-            Draw.rect(lastItem.fullIcon, Tmp.v1.x, Tmp.v1.y, size, size, 0);
++            if(Lod.l2){
++                Draw.color();
++                Draw.alpha(Lod.alpha2);
++                float size = itemSize * Mathf.lerp(Math.min((float)items.total() / itemCapacity, 1), 1f, 0.4f);
++                Draw.rect(lastItem.fullIcon, Tmp.v1.x, Tmp.v1.y, size, size, 0);
++                Draw.color();
++            }
+         }
+ 
+         @Override
+diff --git a/core/src/mindustry/world/blocks/power/PowerNode.java b/core/src/mindustry/world/blocks/power/PowerNode.java
+index 56cf029aebf5960786b3a80320b149767b183d87..881ad7a63f01129590bc7d2057341b4ec9051cc8 100644
+--- a/core/src/mindustry/world/blocks/power/PowerNode.java
++++ b/core/src/mindustry/world/blocks/power/PowerNode.java
+@@ -494,7 +494,7 @@ public class PowerNode extends PowerBlock{
+ 
+         @Override
+         public void draw(){
+-            if(Mathf.zero(Renderer.laserOpacity) || isPayload() || team == Team.derelict) return;
++            if(Mathf.zero(Renderer.laserOpacity) || isPayload() || team == Team.derelict || (useLod && !Lod.l2)) return;
+ 
+             Draw.z(powerLayer);
+             setupColor(power.graph.getSatisfaction());
+@@ -502,7 +502,7 @@ public class PowerNode extends PowerBlock{
+             for(int i = 0; i < power.links.size; i++){
+                 Building link = world.build(power.links.get(i));
+ 
+-                if(!linkValid(this, link)) continue;
++                if(!linkValid(this, link,false)) continue;
+ 
+                 if(link.block instanceof PowerNode && link.id >= id) continue;
+ 
+diff --git a/core/src/mindustry/world/blocks/sandbox/ItemSource.java b/core/src/mindustry/world/blocks/sandbox/ItemSource.java
+index 84ccaa45fb9a5f226607541d5d00547252223f7a..cd90e02bae5aa9b8641df0039cb5e16e00026257 100644
+--- a/core/src/mindustry/world/blocks/sandbox/ItemSource.java
++++ b/core/src/mindustry/world/blocks/sandbox/ItemSource.java
+@@ -7,6 +7,7 @@ import arc.util.*;
+ import arc.util.io.*;
+ import mindustry.entities.units.*;
+ import mindustry.gen.*;
++import mindustry.graphics.Lod;
+ import mindustry.type.*;
+ import mindustry.world.*;
+ import mindustry.world.blocks.*;
+@@ -76,7 +77,11 @@ public class ItemSource extends Block{
+                 Draw.color(outputItem.color);
+                 Fill.square(x, y, tilesize/2f - 0.00001f);
+                 Draw.color();
+-                if(RenderExt.arcChoiceUiIcon) Draw.rect(outputItem.fullIcon, x, y,4f,4f);
++                if(RenderExt.arcChoiceUiIcon && Lod.l2){
++                    Draw.alpha(Lod.alpha2);
++                    Draw.rect(outputItem.fullIcon, x, y,4f,4f);
++                    Draw.color();
++                }
+             }
+ 
+             super.draw();
+diff --git a/core/src/mindustry/world/blocks/storage/Unloader.java b/core/src/mindustry/world/blocks/storage/Unloader.java
+index 80cfca1092ce32be8b7f3b3744cda05f341a45f8..f4f0fa2248b85e05ed47d015c73ff092a5ac4c0d 100644
+--- a/core/src/mindustry/world/blocks/storage/Unloader.java
++++ b/core/src/mindustry/world/blocks/storage/Unloader.java
+@@ -11,6 +11,7 @@ import arc.util.pooling.Pool.*;
+ import mindustry.annotations.Annotations.*;
+ import mindustry.entities.units.*;
+ import mindustry.gen.*;
++import mindustry.graphics.Lod;
+ import mindustry.type.*;
+ import mindustry.world.*;
+ import mindustry.world.blocks.*;
+@@ -265,8 +266,10 @@ public class Unloader extends Block{
+         public void draw(){
+             super.draw();
+ 
+-            if(RenderExt.arcChoiceUiIcon && sortItem != null){
++            if(RenderExt.arcChoiceUiIcon && sortItem != null && Lod.l2){
++                Draw.alpha(Lod.alpha2);
+                 Draw.rect(sortItem.fullIcon, x, y,4f,4f);
++                Draw.color();
+                 return;
+             }
+             Draw.color(sortItem == null ? Color.clear : sortItem.color);
+diff --git a/core/src/mindustry/world/blocks/units/UnitCargoUnloadPoint.java b/core/src/mindustry/world/blocks/units/UnitCargoUnloadPoint.java
+index 612e4f724a2e0c6a2981780ddd953942704f52ba..ee831e37bd92ccccbd2e9dfb5477188afc154d29 100644
+--- a/core/src/mindustry/world/blocks/units/UnitCargoUnloadPoint.java
++++ b/core/src/mindustry/world/blocks/units/UnitCargoUnloadPoint.java
+@@ -8,6 +8,7 @@ import arc.util.io.*;
+ import mindustry.*;
+ import mindustry.annotations.Annotations.*;
+ import mindustry.gen.*;
++import mindustry.graphics.Lod;
+ import mindustry.type.*;
+ import mindustry.world.*;
+ import mindustry.world.blocks.*;
+@@ -48,7 +49,11 @@ public class UnitCargoUnloadPoint extends Block{
+                 Draw.color(item.color);
+                 Draw.rect(topRegion, x, y);
+                 Draw.color();
+-                if(RenderExt.arcChoiceUiIcon) Draw.rect(item.fullIcon, x, y,4f,4f);
++                if(RenderExt.arcChoiceUiIcon && Lod.l2){
++                    Draw.alpha(Lod.alpha2);
++                    Draw.rect(item.fullIcon, x, y,4f,4f);
++                    Draw.color();
++                }
+             }
+         }
+ 

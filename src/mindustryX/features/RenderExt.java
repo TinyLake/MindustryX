@@ -15,7 +15,6 @@ import mindustry.game.EventType.*;
 import mindustry.gen.*;
 import mindustry.graphics.*;
 import mindustry.type.*;
-import mindustry.ui.*;
 import mindustry.world.*;
 import mindustry.world.blocks.ConstructBlock.*;
 import mindustry.world.blocks.defense.*;
@@ -194,15 +193,15 @@ public class RenderExt{
             Draw.z(Layer.overlayUI - 0.1f);
             build.drawSelect();
         }
-        if(arcDrillMode && build instanceof DrillBuild drill){
+        if(arcDrillMode && Lod.l2 && build instanceof DrillBuild drill){
             Draw.z(Layer.blockOver);
             arcDrillModeDraw(block, drill);
         }
-        if(massDriverLine && build instanceof MassDriverBuild b){
+        if(massDriverLine && Lod.l1 && build instanceof MassDriverBuild b){
             Draw.z(Layer.effect);
             drawMassDriverLine(b);
         }
-        if(drawBars){
+        if(drawBars && Lod.l2){
             Draw.z(Layer.turret + 4f);
             drawBars(build);
         }
@@ -257,13 +256,13 @@ public class RenderExt{
         int size = block.size;
         float dx = build.x - size * tilesize / 2f + 5, dy = build.y - size * tilesize / 2f + 5;
         float iconSize = 5f;
+        Draw.color(Color.white, Lod.alpha2);
         Draw.rect(dominantItem.fullIcon, dx, dy, iconSize, iconSize);
         Draw.reset();
 
         float eff = Mathf.lerp(0, 1, Math.min(1f, (float)build.dominantItems / (size * size)));
         if(eff < 0.9f){
-            Draw.alpha(0.5f);
-            Draw.color(dominantItem.color);
+            Draw.color(dominantItem.color, 0.5f * Lod.alpha2);
             Lines.stroke(1f);
             Lines.arc(dx, dy, iconSize * 0.75f, eff);
         }
@@ -273,14 +272,15 @@ public class RenderExt{
         if(build.waitingShooters.isEmpty()) return;
         float x = build.x, y = build.y, size = build.block.size;
         float sin = Mathf.absin(Time.time, 6f, 1f);
+        Color color = Tmp.c1.set(massDriverLineColor).a(massDriverLineColor.a * Lod.alpha1);
         for(var shooter : build.waitingShooters){
             Lines.stroke(2f, Pal.placing);
-            Drawf.dashLine(RenderExt.massDriverLineColor, shooter.x, shooter.y, x, y);
+            Drawf.dashLine(color, shooter.x, shooter.y, x, y);
             int slice = Mathf.floorPositive(build.dst(shooter) / RenderExt.massDriverLineInterval);
             Vec2 interval = Tmp.v1.set(build).sub(shooter).setLength(RenderExt.massDriverLineInterval);
             float dx = interval.x, dy = interval.y;
             for(int i = 0; i < slice; i++){
-                Drawf.arrow(shooter.x + dx * i, shooter.y + dy * i, x, y, size * tilesize + sin, 4f + sin, RenderExt.massDriverLineColor);
+                Drawf.arrow(shooter.x + dx * i, shooter.y + dy * i, x, y, size * tilesize + sin, 4f + sin, color);
             }
         }
     }
@@ -319,11 +319,11 @@ public class RenderExt{
     private static void drawBar(Building build, Color bg, Color fg, Float ratio){
         float x = build.x, size = build.block.size * tilesize * 0.5f;
         float x1 = x - size * 0.6f, x2 = x + size * 0.6f, y = build.y + size * 0.8f;
-        Draw.color(bg, 0.3f);
+        Draw.color(bg, 0.3f * Lod.alpha2);
         Lines.stroke(4f);
         Lines.line(x1, y, x2, y);
 
-        Draw.color(fg, 0.6f);
+        Draw.color(fg, 0.6f * Lod.alpha2);
         Lines.stroke(2f);
         Lines.line(x1, y, Mathf.lerp(x1, x2, Mathf.clamp(ratio, 0f, 1f)), y);
 
@@ -372,7 +372,7 @@ public class RenderExt{
         Turret turret = (Turret)turretBuild.block;
 
         //ARC: show shoot target line
-        if(ArcBuilds.blockWeaponTargetLine && !targetPos.isZero() && turretBuild.dst(targetPos) < turret.range * 5){
+        if(ArcBuilds.blockWeaponTargetLine && Lod.l1 && !targetPos.isZero() && turretBuild.dst(targetPos) < turret.range * 5){
             Lines.stroke(1f);
             Lines.dashLine(turretBuild.x, turretBuild.y, targetPos.x, targetPos.y, (int)(turretBuild.dst(targetPos) / 8));
             Lines.dashCircle(targetPos.x, targetPos.y, 8);

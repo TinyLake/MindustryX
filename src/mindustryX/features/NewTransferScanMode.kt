@@ -14,6 +14,7 @@ import mindustry.gen.Building
 import mindustry.gen.Icon
 import mindustry.graphics.Drawf
 import mindustry.graphics.Layer
+import mindustry.graphics.Lod
 import mindustry.graphics.Pal
 import mindustry.world.blocks.campaign.LandingPad
 import mindustry.world.blocks.distribution.*
@@ -154,8 +155,8 @@ object NewTransferScanMode {
 
         val dst = Mathf.dst(x1, y1, x2, y2)
 
-        if (dst > tilesize) {
-            Draw.color(color, alpha)
+        if (dst > tilesize && Lod.l1) {
+            Draw.color(color, alpha * Lod.alpha1)
 
             // 起点圆点
             Fill.circle(x1, y1, 1.8f)

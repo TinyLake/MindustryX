@@ -1,6 +1,7 @@
 package mindustryX.features;
 
 import arc.*;
+import arc.graphics.*;
 import arc.graphics.g2d.*;
 import arc.math.*;
 import arc.math.geom.*;
@@ -44,8 +45,12 @@ public class ArcBuilds{
     }
 
     private static void drawRange(BaseTurret.BaseTurretBuild build){
+        drawRange(build, 1f);
+    }
+
+    private static void drawRange(BaseTurret.BaseTurretBuild build, float alpha){
         Draw.z(Layer.turret - 0.8f);
-        Draw.color(build.team.color, 0.6f);
+        Draw.color(build.team.color, 0.6f * alpha);
         Lines.circle(build.x, build.y, build.range());
         Draw.color();
     }
@@ -74,17 +79,18 @@ public class ArcBuilds{
 
         if(turretForceShowRange || canShoot){
             if((turretShowRange == 3 || (turretShowRange == 2 && targetAir) || (turretShowRange == 1 && targetGround)))
-                drawRange(build);
+                drawRange(build, Lod.alpha2);
             else if(turretAlertRange > 0 && build.team != player.team()){
                 boolean canHitPlayer = !player.dead() && player.unit().hittable() && (player.unit().isFlying() ? targetAir : targetGround)
                 && build.within(player.unit().x, player.unit().y, build.range() + turretAlertRange);
                 boolean canHitMouse = build.within(Core.input.mouseWorldX(), Core.input.mouseWorldY(), build.range() + turretAlertRange);
                 boolean canHitCommand = control.input.commandMode && ((ArcUnits.selectedUnitsFlyer && targetAir) || (ArcUnits.selectedUnitsLand && targetGround));
                 boolean canHitPlans = (control.input.block != null || control.input.selectPlans.size > 0) && targetGround;
+                //警戒范围不受Lod影响
                 if(canHitPlayer || (canHitMouse && (canHitCommand || canHitPlans))) drawRange(build);
             }
 
-            if(showTurretAmmo && build instanceof ItemTurret.ItemTurretBuild it && it.ammo.any()){
+            if(showTurretAmmo && Lod.l2 && build instanceof ItemTurret.ItemTurretBuild it && it.ammo.any()){
                 //lc参考miner代码
                 ItemTurret.ItemEntry entry = (ItemTurret.ItemEntry)it.ammo.peek();
                 Item lastAmmo = entry.item;
@@ -95,25 +101,26 @@ public class ArcBuilds{
                 float ammoX = build.x - (build.block.size * tilesize / 2.0F) + (size / 2);
                 float ammoY = build.y - (build.block.size * tilesize / 2.0F) + (size / 2);
 
+                Draw.color(Color.white, Lod.alpha2);
                 Draw.rect(lastAmmo.fullIcon, ammoX, ammoY, size, size);
 
                 float leftAmmo = Mathf.lerp(0, 1, Math.min(1f, (float)entry.amount / ((ItemTurret)it.block).maxAmmo));
                 if(leftAmmo < 0.75f && showTurretAmmoAmount){
-                    Draw.color(lastAmmo.color, 0.5f);
+                    Draw.color(lastAmmo.color, 0.5f * Lod.alpha2);
                     Lines.stroke(Lines.getStroke() * build.block.size * 0.5f);
                     Lines.arc(ammoX, ammoY, size * 0.5f, leftAmmo);
                 }
 
                 Draw.reset();
             }
-            if(targetPos.x != 0 && targetPos.y != 0 && blockWeaponTargetLine && Mathf.len(targetPos.x - build.x, targetPos.y - build.y) <= 1500f){
+            if(targetPos.x != 0 && targetPos.y != 0 && blockWeaponTargetLine && Lod.l1 && Mathf.len(targetPos.x - build.x, targetPos.y - build.y) <= 1500f){
                 if(!(build instanceof Turret.TurretBuild) || ((Turret.TurretBuild)build).isShooting() || ((Turret.TurretBuild)build).isControlled()){
-                    Draw.color(1f, 0.2f, 0.2f, 0.8f);
+                    Draw.color(1f, 0.2f, 0.2f, 0.8f * Lod.alpha1);
                     Lines.stroke(1.5f);
                     Lines.line(build.x, build.y, targetPos.x, targetPos.y);
                     Lines.dashCircle(targetPos.x, targetPos.y, 8);
                 }else if(blockWeaponTargetLineWhenIdle){
-                    Draw.color(1f, 1f, 1f, 0.3f);
+                    Draw.color(1f, 1f, 1f, 0.3f * Lod.alpha1);
                     Lines.stroke(1.5f);
                     Lines.line(build.x, build.y, targetPos.x, targetPos.y);
                     Lines.dashCircle(targetPos.x, targetPos.y, 8);

@@ -24,6 +24,7 @@ public class ConstructSelect{
     private static float lastProgress;
 
     public static void draw(ConstructBuild constructBuild){
+        if(!Lod.l2) return;
         if(constructBuild.team.core() == null){
             return;
         }

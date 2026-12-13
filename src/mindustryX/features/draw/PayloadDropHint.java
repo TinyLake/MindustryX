@@ -21,6 +21,7 @@ public class PayloadDropHint{
     public static void draw(Player player){
         var unit = player.unit() instanceof Payloadc ? (Unit & Payloadc)player.unit() : null;
         if(unit == null) return;
+        if(!Lod.l1) return;
         Tile on = unit.tileOn();
         if(on == null) return;
 
@@ -69,7 +70,7 @@ public class PayloadDropHint{
     }
 
     private static void draw(Position pos, UnlockableContent type, float rotation, boolean valid){
-        Draw.color(!valid ? Color.red : Pal.accent, 0.6f);
+        Draw.color(!valid ? Color.red : Pal.accent, 0.6f * Lod.alpha1);
         if(type instanceof Block block){
             float size = block.size * Vars.tilesize;
             Draw.rect(block.fullIcon, pos.getX(), pos.getY(), size, size, rotation);

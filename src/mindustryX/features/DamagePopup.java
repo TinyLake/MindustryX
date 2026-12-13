@@ -181,13 +181,14 @@ public class DamagePopup{
 
         public void draw(){
             if(RenderExt.unitHide.get() && damaged instanceof Unit) return;
+            if(!Lod.l1) return;
             float alphaScaleEase = Bezier.quadratic(v1, fin(),
             v2.set(1f, 1f),
             v3.set(0f, 1f),
             v4.set(0f, 0.8f),
             v5.set(0f, 0.5f)).y;
 
-            float alpha = this.alpha * alphaScaleEase;
+            float alpha = Lod.alpha1 * this.alpha * alphaScaleEase;
             float scale = this.scale * alphaScaleEase * Math.max(effect() / fontScaleEffectScl, 1);
 
             Draw.z(Layer.overlayUI);
