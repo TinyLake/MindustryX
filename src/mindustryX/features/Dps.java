@@ -1,0 +1,54 @@
+package mindustryX.features;
+
+import mindustry.content.StatusEffects;
+import mindustry.entities.bullet.*;
+import mindustry.entities.pattern.*;
+
+public class Dps {
+    public static float estimateDps(BulletType type, Turret turret) {
+        float sum = -1f;
+        if(type instanceof ContinuousBulletType cbt && cbt.continuous){
+            sum = cbt.damage / cbt.damageInterval;
+        } else if(type instanceof PointLaserBulletType plbt){
+            sum = plbt.damage / plbt.damageInterval;
+        }
+
+        if(sum <= 0) sum = estimateDpsSrc(type);
+        return (type instanceof ContinuousBulletType || type instanceof PointLaserBulletType ? sum : (sum / turret.reload * type.reloadMuletplier)) * 60f * shots(type.shootPattern != null ? type.shootPattern : turret.shoot);
+    }
+
+    private static float estimateDpsSrc(BulletType type) {
+        if(type.spawnUnit != null){
+            return type.spawnUnit.estimateDps();
+        }
+        if(type.despawnUnit != null){
+            return type.despawnUnit.estimateDps();
+        }
+
+        float sum = type.damage + type.splashDamage;
+        if(type.lightning > 0f){
+            sum += type.lightning * type.lightningDamage;
+        }
+        if(type.fragBullet != null && type.fragBullet != this){
+            sum += estimateDpsSrc(type.fragBullet) * type.fragBullets;
+        }
+        if(type.status != StatusEffects.none){
+            sum += (Math.max(0f, type.status.damage * Math.min(1f, type.statusDuration / 60f)) + (type.status.intervalDamageTime <= 0f ? 0f : type.status.))
+        }
+        for(var other : spawnBullets){
+            sum += estimateDpsSrc(other);
+        }
+        return sum;
+    }
+
+    private static int shots(ShootPattern pattern) {
+        int sum = 0;
+        if(pattern instanceof ShootMulti sm){
+            for(var dest : sm.dest){
+                sum += shots(dest);
+            }
+            return sum *= shots(sm.source);
+        }
+        return sum += shots(pattern);
+    }
+}
