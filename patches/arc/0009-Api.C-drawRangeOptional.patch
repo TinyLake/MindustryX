@@ -1,0 +1,53 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: way-zer <himc.wicp@gmail.com>
+Date: Sun, 13 Dec 2026 17:41:30 +0800
+Subject: [PATCH] Api.C: drawRangeOptional
+
+---
+ arc-core/src/arc/graphics/g2d/Draw.java | 28 +++++++++++++++++++++++++
+ 1 file changed, 28 insertions(+)
+
+diff --git a/arc-core/src/arc/graphics/g2d/Draw.java b/arc-core/src/arc/graphics/g2d/Draw.java
+index 7a7ffca8a1c3aedd5b06eae8e0ba999784bf0b46..6cf78d67e5bf30f8b4158791ea81f645b257676b 100644
+--- a/arc-core/src/arc/graphics/g2d/Draw.java
++++ b/arc-core/src/arc/graphics/g2d/Draw.java
+@@ -328,6 +328,20 @@ public class Draw{
+         draw(z + range, end);
+     }
+ 
++
++    /** Applies runnables for the begin and end of a specific Z value.
++     * Useful for framebuffers or batched shader begin/ends. */
++    public static void drawRangeOptional(float z, Runnable begin, Runnable end){
++        drawRangeOptional(z, 0.001f, begin, end);
++    }
++
++    /** Applies runnables for the begin and end of a specific Z value.
++     * Useful for framebuffers or batched shader begin/ends. */
++    public static void drawRangeOptional(float z, float range, Runnable begin, Runnable end){
++        draw(z - range, new OptionalRangePass(begin,end));
++        draw(z + range, end);
++    }
++
+     public static void quad(TextureRegion region, float x1, float y1, float c1, float x2, float y2, float c2, float x3, float y3, float c3, float x4, float y4, float c4){
+         float mcolor = Core.batch.getPackedMixColor();
+         float u = region.u;
+@@ -552,4 +566,18 @@ public class Draw{
+         Draw.vert(region.texture, vertices, 0, vertices.length);
+     }
+ 
++    /** Opt-in marker for a paired pass. Other batches simply execute both callbacks. */
++    public static class OptionalRangePass implements Runnable{
++        public final Runnable begin, end;
++
++        public OptionalRangePass(Runnable begin, Runnable end){
++            this.begin = begin;
++            this.end = end;
++        }
++
++        @Override
++        public void run(){
++            begin.run();
++        }
++    }
+ }

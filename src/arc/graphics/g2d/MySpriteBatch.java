@@ -15,6 +15,10 @@ public class MySpriteBatch extends MySpriteBatchBase{
     int orderZ = 0;
     int hashZ = 0;//打乱hash值，来检查渲染异常
 
+    public MySpriteBatch(){
+        super(8191);
+    }
+
     @Override
     protected void z(float z){
         orderZ = 0;
@@ -241,7 +245,6 @@ public class MySpriteBatch extends MySpriteBatchBase{
 
         private void clear(){
             Arrays.fill(keys, 0);
-            Arrays.fill(values, 0);
             size = 0;
             hasZero = false;
         }

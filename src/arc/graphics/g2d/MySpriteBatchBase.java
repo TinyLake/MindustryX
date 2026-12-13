@@ -2,6 +2,7 @@ package arc.graphics.g2d;
 
 import arc.*;
 import arc.graphics.*;
+import arc.graphics.g2d.Draw.*;
 import arc.graphics.gl.*;
 import arc.math.*;
 import arc.math.geom.*;
@@ -19,7 +20,7 @@ import java.util.*;
  * <p>
  * Sorting optimizations written by zxtej.
  * Significant request optimizations done by way-zer.
- * */
+ */
 public class MySpriteBatchBase extends Batch{
     //xy + color + uv + mix_color
     public static final int VERTEX_SIZE = 2 + 1 + 2 + 1;
@@ -169,6 +170,8 @@ public class MySpriteBatchBase extends Batch{
 
     @Override
     protected void draw(Texture texture, float[] spriteVertices, int offset, int count){
+        SpriteBatch.totalDrawCalls += count / SPRITE_SIZE;
+
         if(sort && !flushing){
             int num = numRequests;
             if(num > 0){
@@ -219,6 +222,8 @@ public class MySpriteBatchBase extends Batch{
 
     @Override
     protected void draw(Runnable request){
+        SpriteBatch.totalDrawCalls++; //not accurate since there can be multiple draws inside the runnable, but it's the best that can be done
+
         if(sort && !flushing){
             if(numRequests >= requests.length) expandRequests();
             final DrawRequest req = requests[numRequests];
@@ -298,6 +303,14 @@ public class MySpriteBatchBase extends Batch{
             super.setBlending(req.blending);
 
             if(req.run != null){
+                if(req.run instanceof OptionalRangePass pass){
+                    var next = r[j + 1];
+                    if(next.run != null && pass.end == next.run){
+                        req.run = next.run = null;
+                        j++;
+                        continue;
+                    }
+                }
                 req.run.run();
                 req.run = null;
             }else if(req.texture != null){
@@ -534,6 +547,7 @@ public class MySpriteBatchBase extends Batch{
         static final IntIntMap counts = new IntIntMap();
 
         private static Point2[] entries = new Point2[100];
+
         static{
             for(int i = 0; i < entries.length; i++) entries[i] = new Point2();
         }
