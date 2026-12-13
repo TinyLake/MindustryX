@@ -33,10 +33,13 @@ public class Dps {
             sum += estimateDpsSrc(type.fragBullet) * type.fragBullets;
         }
         if(type.status != StatusEffects.none){
-            sum += (Math.max(0f, type.status.damage * Math.min(1f, type.statusDuration / 60f)) + (type.status.intervalDamageTime <= 0f ? 0f : type.status.))
+            sum += (Math.max(0f, type.status.damage * Math.min(1f, type.statusDuration / 60f)) + (type.status.intervalDamageTime <= 0f ? 0f : type.status.intervalDamage * type.status.intervalDamageTime / 60f)) * Math.min(1f, Math.max(0f, type.statusChance));
         }
         for(var other : spawnBullets){
             sum += estimateDpsSrc(other);
+        }
+        if(type.intervalBullet != null){
+            sum += Math.max(0f, estimateDpsSrc(type.intervalBullet) * type.intervalBullets / type.intervalDelay);
         }
         return sum;
     }
