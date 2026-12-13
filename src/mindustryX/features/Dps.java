@@ -3,6 +3,7 @@ package mindustryX.features;
 import mindustry.content.StatusEffects;
 import mindustry.entities.bullet.*;
 import mindustry.entities.pattern.*;
+import mindustry.world.blocks.defense.turrets.Turret;
 
 public class Dps {
     public static float estimateDps(BulletType type, Turret turret) {
@@ -14,7 +15,7 @@ public class Dps {
         }
 
         if(sum <= 0) sum = estimateDpsSrc(type);
-        return (type instanceof ContinuousBulletType || type instanceof PointLaserBulletType ? sum : (sum / turret.reload * type.reloadMuletplier)) * 60f * shots(type.shootPattern != null ? type.shootPattern : turret.shoot);
+        return (type instanceof ContinuousBulletType || type instanceof PointLaserBulletType ? sum : (sum / turret.reload * type.reloadMultiplier)) * 60f * shots(type.shootPattern != null ? type.shootPattern : turret.shoot);
     }
 
     private static float estimateDpsSrc(BulletType type) {
@@ -29,13 +30,13 @@ public class Dps {
         if(type.lightning > 0f){
             sum += type.lightning * type.lightningDamage;
         }
-        if(type.fragBullet != null && type.fragBullet != this){
+        if(type.fragBullet != null && type.fragBullet != type){
             sum += estimateDpsSrc(type.fragBullet) * type.fragBullets;
         }
         if(type.status != StatusEffects.none){
             sum += (Math.max(0f, type.status.damage * Math.min(1f, type.statusDuration / 60f)) + (type.status.intervalDamageTime <= 0f ? 0f : type.status.intervalDamage * type.status.intervalDamageTime / 60f)) * Math.min(1f, Math.max(0f, type.statusChance));
         }
-        for(var other : spawnBullets){
+        for(var other : type.spawnBullets){
             sum += estimateDpsSrc(other);
         }
         if(type.intervalBullet != null){
