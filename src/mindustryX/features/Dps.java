@@ -53,6 +53,6 @@ public class Dps {
             }
             return sum *= shots(sm.source);
         }
-        return sum += shots(pattern);
+        return pattern.shots;
     }
 }
