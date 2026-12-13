@@ -46,8 +46,8 @@ public class Dps {
     }
 
     private static int shots(ShootPattern pattern) {
-        int sum = 0;
         if(pattern instanceof ShootMulti sm){
+            int sum = 0;
             for(var dest : sm.dest){
                 sum += shots(dest);
             }
