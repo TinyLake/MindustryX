@@ -30,7 +30,7 @@
       "reason": "MOD调试工具\n为开发人员提供了许多有用的工具。"
     },
     {
-      "repo": "Yuria-Shikibe/NewHorizonMod",
+      "repo": "yuria-shikibe/newhorizonmod",
       "reason": "新视界(简称NH)，大量新的扩展内容\n这是内容MOD，多人游戏不兼容。"
     },
     {
@@ -38,11 +38,11 @@
       "reason": "提供一个简单的方式快速创建多人联机。\n依赖的服务器在海外，可能不稳定。\n无法直接安装，需要手动选择预发布版本"
     },
     {
-      "repo": "DeterMination-Wind/Neon",
+      "repo": "determination-wind/neon",
       "reason": "多个辅助模组的整合包。\n包括高级逻辑编辑器、单位操控体验优化、DP Diff查看等一系列Qol功能。\n总计约30个子模组可自由开关，多人兼容"
     },
     {
-      "repo": "Dustdustry/PatchEditor",
+      "repo": "dustdustry/patcheditor",
       "reason": "以可视化的GUI界面编辑DP\n附带DP条目意思查询"
     }
   ]
