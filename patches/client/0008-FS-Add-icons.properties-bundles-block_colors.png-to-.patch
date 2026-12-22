@@ -11,10 +11,10 @@ Subject: [PATCH] FS: Add icons.properties,bundles,block_colors.png to server
  3 files changed, 14 insertions(+), 15 deletions(-)
 
 diff --git a/core/src/mindustry/net/Administration.java b/core/src/mindustry/net/Administration.java
-index 03c1fcb8c3e5af3a04afcb99a7d952ec07ee61b4..ff6aad4c6c68e8aa0223440b1e68e77a6aa73967 100644
+index 9301524b09bb022cd1ec81e1cd1edff638fa8212..ef4e3f3835a3b69f9ea707d587b2ac7d386aaf61 100644
 --- a/core/src/mindustry/net/Administration.java
 +++ b/core/src/mindustry/net/Administration.java
-@@ -534,6 +534,7 @@ public class Administration{
+@@ -540,6 +540,7 @@ public class Administration{
          serverName = new Config("name", "The server name as displayed on clients.", "Server", "servername"),
          desc = new Config("desc", "The server description, displayed under the name. Max 100 characters.", "off"),
          port = new Config("port", "The port to host on.", Vars.port),

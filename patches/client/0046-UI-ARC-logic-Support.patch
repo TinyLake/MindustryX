@@ -317,7 +317,7 @@ index 11c07545795049303d41c6c45964894c2e0bf973..00a617388d5030830004ed5211d14a89
      }
  }
 diff --git a/core/src/mindustry/world/blocks/logic/LogicBlock.java b/core/src/mindustry/world/blocks/logic/LogicBlock.java
-index f1f0429095103411a4db97bd80600161dd8a1596..32c682a9d3cec936885774d22a7d66156c227dfa 100644
+index 141cfd1031c089a68c38a101e29db01aa15d600f..c134e0c0498e396ea4d606bcbf687aa882eda4a5 100644
 --- a/core/src/mindustry/world/blocks/logic/LogicBlock.java
 +++ b/core/src/mindustry/world/blocks/logic/LogicBlock.java
 @@ -16,6 +16,7 @@ import arc.util.io.*;
@@ -361,7 +361,7 @@ index f1f0429095103411a4db97bd80600161dd8a1596..32c682a9d3cec936885774d22a7d6615
      }
  
      @Override
-@@ -446,7 +454,7 @@ public class LogicBlock extends Block{
+@@ -455,7 +463,7 @@ public class LogicBlock extends Block{
  
          @Override
          public boolean displayable(){
@@ -370,7 +370,7 @@ index f1f0429095103411a4db97bd80600161dd8a1596..32c682a9d3cec936885774d22a7d6615
          }
  
          @Override
-@@ -469,7 +477,12 @@ public class LogicBlock extends Block{
+@@ -478,7 +486,12 @@ public class LogicBlock extends Block{
  
          @Override
          public Cursor getCursor(){
@@ -384,7 +384,7 @@ index f1f0429095103411a4db97bd80600161dd8a1596..32c682a9d3cec936885774d22a7d6615
          }
  
          //logic blocks cause write problems when picked up
-@@ -674,24 +687,30 @@ public class LogicBlock extends Block{
+@@ -683,24 +696,30 @@ public class LogicBlock extends Block{
              }
  
              for(LogicLink l : links){
@@ -419,7 +419,7 @@ index f1f0429095103411a4db97bd80600161dd8a1596..32c682a9d3cec936885774d22a7d6615
  
              Groups.unit.each(u -> u.controller() instanceof LogicAI ai && ai.controller == this, unit -> {
                  Drawf.square(unit.x, unit.y, unit.hitSize, unit.rotation + 45);
-@@ -738,12 +757,12 @@ public class LogicBlock extends Block{
+@@ -747,12 +766,12 @@ public class LogicBlock extends Block{
  
          @Override
          public boolean shouldShowConfigure(Player player){

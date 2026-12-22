@@ -89,7 +89,7 @@ index 5a9ecf35f6710cdf5a110559e4fa64cf1ca314fd..f112265f63b77f8b561ecf5f68ee8590
              array.items[index].update();
          }
 diff --git a/core/src/mindustry/ui/fragments/HudFragment.java b/core/src/mindustry/ui/fragments/HudFragment.java
-index 51f20bcc24954275f749eefb4d100cdbe45194ac..cb7e7b27ccbb525a0fb7ad6bc5749637f78a8c68 100644
+index 9911d6f337b11b208bff7929512de60dbdaadb1f..fedc283a2c96399c630116eb409edf0aeae19bb3 100644
 --- a/core/src/mindustry/ui/fragments/HudFragment.java
 +++ b/core/src/mindustry/ui/fragments/HudFragment.java
 @@ -33,6 +33,8 @@ import mindustry.ui.*;

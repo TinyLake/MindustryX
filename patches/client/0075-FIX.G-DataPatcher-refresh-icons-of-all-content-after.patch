@@ -10,7 +10,7 @@ including internal units created by blocks (e.g. BuildTurret), so they always ha
  1 file changed, 14 insertions(+)
 
 diff --git a/core/src/mindustry/mod/DataPatcher.java b/core/src/mindustry/mod/DataPatcher.java
-index de6277bf9010a27163e23d1c01417343c3be57fb..efde5ae8c96d09d37fc274be23d802c5741f5907 100644
+index 3527d7e74e2f4884cc66b7fd61d8e3e7f1491056..39c8c63ac8c5c34525153f5a488069750fdade58 100644
 --- a/core/src/mindustry/mod/DataPatcher.java
 +++ b/core/src/mindustry/mod/DataPatcher.java
 @@ -1,5 +1,6 @@
@@ -28,7 +28,7 @@ index de6277bf9010a27163e23d1c01417343c3be57fb..efde5ae8c96d09d37fc274be23d802c5
  import mindustry.world.consumers.*;
  import mindustry.world.draw.*;
  import mindustry.world.meta.*;
-@@ -268,6 +270,18 @@ public class DataPatcher{
+@@ -269,6 +271,18 @@ public class DataPatcher{
          }
  
          afterCallbacks.each(Runnable::run);

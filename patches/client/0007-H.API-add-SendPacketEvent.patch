@@ -9,7 +9,7 @@ Subject: [PATCH] H.API: add SendPacketEvent
  2 files changed, 8 insertions(+), 1 deletion(-)
 
 diff --git a/core/src/mindustry/net/ArcNetProvider.java b/core/src/mindustry/net/ArcNetProvider.java
-index a52344102c62a1fea7adcd4731b8055e23e6ee4d..a7853a7fbdf1d79c643fd516ed315520f9e16261 100644
+index de3317c2485454f16623052e6059f5fd57d8185e..19f1f88264c0ab5824bd0922513b20abc05bf60b 100644
 --- a/core/src/mindustry/net/ArcNetProvider.java
 +++ b/core/src/mindustry/net/ArcNetProvider.java
 @@ -16,6 +16,7 @@ import mindustry.game.EventType.*;
@@ -20,7 +20,7 @@ index a52344102c62a1fea7adcd4731b8055e23e6ee4d..a7853a7fbdf1d79c643fd516ed315520
  import net.jpountz.lz4.*;
  
  import java.io.*;
-@@ -426,6 +427,7 @@ public class ArcNetProvider implements NetProvider{
+@@ -441,6 +442,7 @@ public class ArcNetProvider implements NetProvider{
  
          @Override
          public void sendStream(Streamable stream){
@@ -28,7 +28,7 @@ index a52344102c62a1fea7adcd4731b8055e23e6ee4d..a7853a7fbdf1d79c643fd516ed315520
              //listeners are processed in the order they're added and each reads into the buffer greedily before the next gets a turn, so concurrent streams are sent in FIFO order
              connection.addListener(new InputStreamSender(stream.stream, 1024){
                  int id;
-@@ -452,6 +454,7 @@ public class ArcNetProvider implements NetProvider{
+@@ -467,6 +469,7 @@ public class ArcNetProvider implements NetProvider{
  
          @Override
          public void send(Object object, boolean reliable){

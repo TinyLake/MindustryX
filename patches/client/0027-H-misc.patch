@@ -100,7 +100,7 @@ index 11ea76bfd28357d517dc8851069662e6d3e0beb9..1d69e60edff7d2b8c3250a3587d6270d
      private Seq<Team> activeTeams = new Seq<>(Team.class);
      /** Maps teams to a map of flagged tiles by flag. */
 diff --git a/core/src/mindustry/content/Blocks.java b/core/src/mindustry/content/Blocks.java
-index 7d0101c8dcf4bea10cb847f6b1e9bd99dae8e639..080e9b91590398f55926ec351dbe7ec97104d0b7 100644
+index fadc71ada729b54af6c6cfc1927bbdc71a0af2be..b4294ced3649c525cc9e32fe003bb19b7a0a455c 100644
 --- a/core/src/mindustry/content/Blocks.java
 +++ b/core/src/mindustry/content/Blocks.java
 @@ -2112,6 +2112,7 @@ public class Blocks{
@@ -362,10 +362,10 @@ index bb0442435f9f7c0f2472eec9f4844188a5ff4d9f..4eb699715bbf1ac89f310dbb97caf46b
              return;
          }else if(checkPlaytest()){
 diff --git a/core/src/mindustry/ui/dialogs/SettingsMenuDialog.java b/core/src/mindustry/ui/dialogs/SettingsMenuDialog.java
-index eec97c1a3433ea772705b191e890880887eab8df..b1b3056fa7641eb818ed7767928f4d35f5c343ea 100644
+index 2ceb14385b022878477318f52b473bc2da37cd4c..3b656a1a5099844df608e02de72cebf8c84528ac 100644
 --- a/core/src/mindustry/ui/dialogs/SettingsMenuDialog.java
 +++ b/core/src/mindustry/ui/dialogs/SettingsMenuDialog.java
-@@ -464,14 +464,14 @@ public class SettingsMenuDialog extends BaseDialog{
+@@ -465,14 +465,14 @@ public class SettingsMenuDialog extends BaseDialog{
          graphics.sliderPref("unitlaseropacity", 100, 0, 100, 5, s -> s + "%");
          graphics.sliderPref("bridgeopacity", 100, 0, 100, 5, s -> s + "%");
  

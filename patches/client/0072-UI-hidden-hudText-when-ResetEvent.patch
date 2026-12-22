@@ -8,7 +8,7 @@ Subject: [PATCH] UI: hidden hudText when ResetEvent
  1 file changed, 6 insertions(+)
 
 diff --git a/core/src/mindustry/ui/fragments/HudFragment.java b/core/src/mindustry/ui/fragments/HudFragment.java
-index 9e2a7f27122cad788056c3ad6154107f65633fff..977fdffed53ceefae35da637996b5743f9332a91 100644
+index efb4960580c0d1dfe7199dd69e66f57ae9243b26..ee1c2284c22aaa51dcdc4ee4f5966749b2cd3d23 100644
 --- a/core/src/mindustry/ui/fragments/HudFragment.java
 +++ b/core/src/mindustry/ui/fragments/HudFragment.java
 @@ -675,6 +675,12 @@ public class HudFragment{

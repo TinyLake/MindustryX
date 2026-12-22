@@ -14,7 +14,7 @@ Content-Transfer-Encoding: 8bit
  2 files changed, 7 insertions(+), 1 deletion(-)
 
 diff --git a/core/src/mindustry/world/blocks/logic/LogicDisplay.java b/core/src/mindustry/world/blocks/logic/LogicDisplay.java
-index c6085941617eb91b0b002430d0eca6e0f2656875..cd8c278bd02fc73d641c10e269b5b5ace2bd65fe 100644
+index 5e3d9322661366d25f048a59ab578dc5adedf560..6a7ae653bcf613e8378e572fb39821d80fcf830e 100644
 --- a/core/src/mindustry/world/blocks/logic/LogicDisplay.java
 +++ b/core/src/mindustry/world/blocks/logic/LogicDisplay.java
 @@ -18,6 +18,7 @@ import mindustry.logic.*;
@@ -25,7 +25,7 @@ index c6085941617eb91b0b002430d0eca6e0f2656875..cd8c278bd02fc73d641c10e269b5b5ac
  
  public class LogicDisplay extends Block{
      public static final byte
-@@ -96,7 +97,7 @@ public class LogicDisplay extends Block{
+@@ -100,7 +101,7 @@ public class LogicDisplay extends Block{
  
          @Override
          public void draw(){
@@ -34,7 +34,7 @@ index c6085941617eb91b0b002430d0eca6e0f2656875..cd8c278bd02fc73d641c10e269b5b5ac
  
              //don't even bother processing anything when displays are off.
              if(!Vars.renderer.drawDisplays) return;
-@@ -107,6 +108,10 @@ public class LogicDisplay extends Block{
+@@ -111,6 +112,10 @@ public class LogicDisplay extends Block{
              Draw.blend(Blending.disabled);
              Draw.draw(Draw.z(), () -> {
                  if(buffer != null){

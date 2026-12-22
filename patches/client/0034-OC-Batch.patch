@@ -40,10 +40,10 @@ index 0d40a489e3a8daac43acd023ecefd0a4b0013407..abb1d8bac3a95729f76b9a8a099affaa
          environment(4096),
          ui(4096),
 diff --git a/core/src/mindustry/world/blocks/logic/LogicDisplay.java b/core/src/mindustry/world/blocks/logic/LogicDisplay.java
-index cd8c278bd02fc73d641c10e269b5b5ace2bd65fe..33e7b1304406beceb6861b2fca2335925ebbc10e 100644
+index 6a7ae653bcf613e8378e572fb39821d80fcf830e..21bd6b4382c9d6eb1a3bf5fc37401ec084d73843 100644
 --- a/core/src/mindustry/world/blocks/logic/LogicDisplay.java
 +++ b/core/src/mindustry/world/blocks/logic/LogicDisplay.java
-@@ -102,11 +102,11 @@ public class LogicDisplay extends Block{
+@@ -106,11 +106,11 @@ public class LogicDisplay extends Block{
              //don't even bother processing anything when displays are off.
              if(!Vars.renderer.drawDisplays) return;
  
@@ -57,7 +57,7 @@ index cd8c278bd02fc73d641c10e269b5b5ace2bd65fe..33e7b1304406beceb6861b2fca233592
                  if(buffer != null){
                      if(RenderExt.logicDisplayNoBorder){
                          Draw.rect(Draw.wrap(buffer.getTexture()), x, y, (buffer.getWidth() + 16) * Draw.scl, -(buffer.getHeight() + 16) * Draw.scl);
-@@ -116,6 +116,7 @@ public class LogicDisplay extends Block{
+@@ -120,6 +120,7 @@ public class LogicDisplay extends Block{
                  }
              });
              Draw.blend();
@@ -65,7 +65,7 @@ index cd8c278bd02fc73d641c10e269b5b5ace2bd65fe..33e7b1304406beceb6861b2fca233592
          }
  
          @Override
-@@ -182,7 +183,7 @@ public class LogicDisplay extends Block{
+@@ -191,7 +192,7 @@ public class LogicDisplay extends Block{
                      }
                  }
  

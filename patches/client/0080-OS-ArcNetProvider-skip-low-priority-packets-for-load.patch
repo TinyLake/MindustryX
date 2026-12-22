@@ -16,10 +16,10 @@ priorityLow packets.
  1 file changed, 18 insertions(+)
 
 diff --git a/core/src/mindustry/net/ArcNetProvider.java b/core/src/mindustry/net/ArcNetProvider.java
-index 616e9c3e423ec447be628e9bc0affe5cbe674fbd..bc8ec3d14e24dc8da53078b875f4e9e218f0645c 100644
+index c9e7789639f758b5c8468d471a7b610887080ec4..5021f38ffa1b0f11b41315656aa57f30b48a122d 100644
 --- a/core/src/mindustry/net/ArcNetProvider.java
 +++ b/core/src/mindustry/net/ArcNetProvider.java
-@@ -356,6 +356,24 @@ public class ArcNetProvider implements NetProvider{
+@@ -371,6 +371,24 @@ public class ArcNetProvider implements NetProvider{
  
      @Override
      public void sendAllServer(Object object, boolean reliable){

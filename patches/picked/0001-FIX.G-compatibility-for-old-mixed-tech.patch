@@ -25,10 +25,10 @@ index 95983c7e4421f53719a42fd12c04b9eaa1801163..407e42352edf3802c642f3016dae4c08
      public MapObjectives objectives = new MapObjectives();
      /** Flags set by objectives. Used in world processors. */
 diff --git a/core/src/mindustry/io/SaveVersion.java b/core/src/mindustry/io/SaveVersion.java
-index 805f6f78e3ec6897bba40d7e517611c5275506b4..a3e521b89453a016c12965c898554ecb3ea5ad94 100644
+index b4c165481b7a8594f55f945c9b56e37203487b99..4da1d366d94876700df97f166795769b5563b0e0 100644
 --- a/core/src/mindustry/io/SaveVersion.java
 +++ b/core/src/mindustry/io/SaveVersion.java
-@@ -191,6 +191,7 @@ public abstract class SaveVersion extends SaveFileReader{
+@@ -194,6 +194,7 @@ public abstract class SaveVersion extends SaveFileReader{
          )) : worldmap;
      }
  
@@ -36,7 +36,7 @@ index 805f6f78e3ec6897bba40d7e517611c5275506b4..a3e521b89453a016c12965c898554ecb
      public void readRules(SaveReadState saveState){
          if(saveState.ruleString == null) return; //in NetworkIO, rules are null, not read here
          state.rules = JsonIO.read(Rules.class, saveState.ruleString);
-@@ -204,6 +205,12 @@ public abstract class SaveVersion extends SaveFileReader{
+@@ -207,6 +208,12 @@ public abstract class SaveVersion extends SaveFileReader{
              }
          }
  

@@ -14,7 +14,7 @@ AuxiliaryTools, NewCoreItemsDisplay(新制核心资源显示), WaveInfoDisplay(�
  1 file changed, 24 insertions(+), 11 deletions(-)
 
 diff --git a/core/src/mindustry/ui/fragments/HudFragment.java b/core/src/mindustry/ui/fragments/HudFragment.java
-index cb7e7b27ccbb525a0fb7ad6bc5749637f78a8c68..85b879a1397c5a20e4963c468861f931c07b2de8 100644
+index fedc283a2c96399c630116eb409edf0aeae19bb3..19bbb615d71d906c779848af2e111754fdc3c570 100644
 --- a/core/src/mindustry/ui/fragments/HudFragment.java
 +++ b/core/src/mindustry/ui/fragments/HudFragment.java
 @@ -339,16 +339,21 @@ public class HudFragment{

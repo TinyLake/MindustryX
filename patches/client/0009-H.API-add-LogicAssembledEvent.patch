@@ -10,10 +10,10 @@ Subject: [PATCH] H.API: add LogicAssembledEvent
  3 files changed, 15 insertions(+), 1 deletion(-)
 
 diff --git a/core/src/mindustry/logic/LParser.java b/core/src/mindustry/logic/LParser.java
-index 1b78a90e851ba0a81e2ea45bfd689a1f054cbc63..2db31110c4548d55078a5c0f867ac22f131b353c 100644
+index 7db821b243b518e3988b6c2a6bee297efb182e13..84be00f35cd4ef6b631e14e2a1d801f376a36270 100644
 --- a/core/src/mindustry/logic/LParser.java
 +++ b/core/src/mindustry/logic/LParser.java
-@@ -212,7 +212,7 @@ public class LParser{
+@@ -217,7 +217,7 @@ public class LParser{
                          }
                      }else{
                          //unparseable statement
@@ -52,7 +52,7 @@ index 575a6c9bc46aa42d9ade3a6ed05fe83e06c437b8..7274b9a783669fcb5b9f084f71725ece
          @Override
          public void build(Table table){
 diff --git a/core/src/mindustry/world/blocks/logic/LogicBlock.java b/core/src/mindustry/world/blocks/logic/LogicBlock.java
-index 9d96fb3c68b83f347d4e2b144e72eb138bcf7dc8..f1f0429095103411a4db97bd80600161dd8a1596 100644
+index 6aed1a96a51e2178ff420336a218fad650b45634..141cfd1031c089a68c38a101e29db01aa15d600f 100644
 --- a/core/src/mindustry/world/blocks/logic/LogicBlock.java
 +++ b/core/src/mindustry/world/blocks/logic/LogicBlock.java
 @@ -27,6 +27,7 @@ import mindustry.world.*;
@@ -63,7 +63,7 @@ index 9d96fb3c68b83f347d4e2b144e72eb138bcf7dc8..f1f0429095103411a4db97bd80600161
  
  import java.io.*;
  import java.util.zip.*;
-@@ -425,6 +426,8 @@ public class LogicBlock extends Block{
+@@ -434,6 +435,8 @@ public class LogicBlock extends Block{
                      asm.putConst("@thisx", World.conv(x));
                      asm.putConst("@thisy", World.conv(y));
  

@@ -554,7 +554,7 @@ index 79e204a3d9e5b181c2b2da95e3d3f8900a75b391..ea64d4f16cde613986c16bbcdd848616
              unit.lookAt(unit.prefRotation());
          }
 diff --git a/core/src/mindustry/input/InputHandler.java b/core/src/mindustry/input/InputHandler.java
-index 1ba7256ebde565e11895c73fa82afd64a1caadb1..937063bfcf13b4d824f917c9944501cb69806adf 100644
+index 098759bf2a6f06dd2135f858d3bb0fb015484fb3..f1f8ab30fb71443d4ef89a2006fd27c87613484e 100644
 --- a/core/src/mindustry/input/InputHandler.java
 +++ b/core/src/mindustry/input/InputHandler.java
 @@ -38,8 +38,10 @@ import mindustry.world.*;
@@ -576,7 +576,7 @@ index 1ba7256ebde565e11895c73fa82afd64a1caadb1..937063bfcf13b4d824f917c9944501cb
      private Seq<BuildPlan> plansOut = new Seq<>(BuildPlan.class);
      private QuadTree<BuildPlan> playerPlanTree = new QuadTree<>(new Rect());
      private QuadTree<BuildPlan> selectPlanTree = new QuadTree<>(new Rect());
-@@ -765,7 +768,7 @@ public abstract class InputHandler implements InputProcessor, GestureListener{
+@@ -792,7 +795,7 @@ public abstract class InputHandler implements InputProcessor, GestureListener{
              throw new ValidateException(player, "Player cannot control a building.");
          }
  
@@ -585,7 +585,7 @@ index 1ba7256ebde565e11895c73fa82afd64a1caadb1..937063bfcf13b4d824f917c9944501cb
              var before = player.unit();
  
              Call.unitBuildingControlSelect(player.unit(), build);
-@@ -954,7 +957,7 @@ public abstract class InputHandler implements InputProcessor, GestureListener{
+@@ -981,7 +984,7 @@ public abstract class InputHandler implements InputProcessor, GestureListener{
      }
  
      public void update(){
@@ -594,7 +594,7 @@ index 1ba7256ebde565e11895c73fa82afd64a1caadb1..937063bfcf13b4d824f917c9944501cb
              spectating = null;
          }
  
-@@ -1192,6 +1195,8 @@ public abstract class InputHandler implements InputProcessor, GestureListener{
+@@ -1219,6 +1222,8 @@ public abstract class InputHandler implements InputProcessor, GestureListener{
                      attack = selectedEnemyUnit(target.x, target.y);
                  }
  
@@ -603,7 +603,7 @@ index 1ba7256ebde565e11895c73fa82afd64a1caadb1..937063bfcf13b4d824f917c9944501cb
                  int[] ids = new int[selectedUnits.size];
                  for(int i = 0; i < ids.length; i++){
                      ids[i] = selectedUnits.get(i).id;
-@@ -1570,6 +1575,11 @@ public abstract class InputHandler implements InputProcessor, GestureListener{
+@@ -1597,6 +1602,11 @@ public abstract class InputHandler implements InputProcessor, GestureListener{
          });
      }
  
@@ -615,7 +615,7 @@ index 1ba7256ebde565e11895c73fa82afd64a1caadb1..937063bfcf13b4d824f917c9944501cb
      public void rotatePlans(Seq<BuildPlan> plans, int direction){
          int ox = schemOriginX(), oy = schemOriginY();
  
-@@ -1605,6 +1615,20 @@ public abstract class InputHandler implements InputProcessor, GestureListener{
+@@ -1632,6 +1642,20 @@ public abstract class InputHandler implements InputProcessor, GestureListener{
              plan.x = World.toTile(wx - plan.block.offset) + ox;
              plan.y = World.toTile(wy - plan.block.offset) + oy;
              plan.rotation = plan.block.planRotation(Mathf.mod(plan.rotation + direction, 4));
@@ -636,7 +636,7 @@ index 1ba7256ebde565e11895c73fa82afd64a1caadb1..937063bfcf13b4d824f917c9944501cb
          });
      }
  
-@@ -1634,6 +1658,17 @@ public abstract class InputHandler implements InputProcessor, GestureListener{
+@@ -1661,6 +1685,17 @@ public abstract class InputHandler implements InputProcessor, GestureListener{
  
              //flip rotation
              plan.block.flipRotation(plan, x);
@@ -654,7 +654,7 @@ index 1ba7256ebde565e11895c73fa82afd64a1caadb1..937063bfcf13b4d824f917c9944501cb
          });
      }
  
-@@ -1806,6 +1841,9 @@ public abstract class InputHandler implements InputProcessor, GestureListener{
+@@ -1833,6 +1868,9 @@ public abstract class InputHandler implements InputProcessor, GestureListener{
              font.setUseIntegerPositions(ints);
              Draw.z(z);
          }
@@ -664,7 +664,7 @@ index 1ba7256ebde565e11895c73fa82afd64a1caadb1..937063bfcf13b4d824f917c9944501cb
      }
  
      protected void flushSelectPlans(Seq<BuildPlan> plans){
-@@ -2180,7 +2218,7 @@ public abstract class InputHandler implements InputProcessor, GestureListener{
+@@ -2207,7 +2245,7 @@ public abstract class InputHandler implements InputProcessor, GestureListener{
  
      public @Nullable Building selectedControlBuild(){
          Building build = world.buildWorld(Core.input.mouseWorld().x, Core.input.mouseWorld().y);
@@ -673,7 +673,7 @@ index 1ba7256ebde565e11895c73fa82afd64a1caadb1..937063bfcf13b4d824f917c9944501cb
              return build;
          }
          return null;
-@@ -2283,6 +2321,9 @@ public abstract class InputHandler implements InputProcessor, GestureListener{
+@@ -2310,6 +2348,9 @@ public abstract class InputHandler implements InputProcessor, GestureListener{
  
      public boolean canShoot(){
          if(player.dead()) return false;
@@ -1678,10 +1678,10 @@ index 8e28ec23fd448e162ee19dc4920eb5c8916b92fc..759b1619f31e9ca4de155a8eed107758
          }
      }
 diff --git a/core/src/mindustry/ui/dialogs/SettingsMenuDialog.java b/core/src/mindustry/ui/dialogs/SettingsMenuDialog.java
-index b1b3056fa7641eb818ed7767928f4d35f5c343ea..56ce3929f3ad7ba2def21f2e509bf5e61f7359f5 100644
+index 3b656a1a5099844df608e02de72cebf8c84528ac..1866070d328f0e47274b653a5eeaadcb8c31b2c2 100644
 --- a/core/src/mindustry/ui/dialogs/SettingsMenuDialog.java
 +++ b/core/src/mindustry/ui/dialogs/SettingsMenuDialog.java
-@@ -371,8 +371,8 @@ public class SettingsMenuDialog extends BaseDialog{
+@@ -372,8 +372,8 @@ public class SettingsMenuDialog extends BaseDialog{
  
          game.sliderPref("saveinterval", 60, 10, 5 * 120, 10, i -> Core.bundle.format("setting.seconds", i));
  
@@ -1691,7 +1691,7 @@ index b1b3056fa7641eb818ed7767928f4d35f5c343ea..56ce3929f3ad7ba2def21f2e509bf5e6
              game.checkPref("keyboard", false, val -> {
                  control.setInput(val ? new DesktopInput() : new MobileInput());
                  input.setUseKeyboard(val);
-@@ -405,11 +405,9 @@ public class SettingsMenuDialog extends BaseDialog{
+@@ -406,11 +406,9 @@ public class SettingsMenuDialog extends BaseDialog{
          game.checkPref("conveyorpathfinding", true);
          game.checkPref("hints", true);
  
@@ -1706,7 +1706,7 @@ index b1b3056fa7641eb818ed7767928f4d35f5c343ea..56ce3929f3ad7ba2def21f2e509bf5e6
  
          game.checkPref("doubletapmine", false);
          game.checkPref("commandmodehold", true);
-@@ -421,6 +419,8 @@ public class SettingsMenuDialog extends BaseDialog{
+@@ -422,6 +420,8 @@ public class SettingsMenuDialog extends BaseDialog{
              });
          }
  
@@ -1715,7 +1715,7 @@ index b1b3056fa7641eb818ed7767928f4d35f5c343ea..56ce3929f3ad7ba2def21f2e509bf5e6
          graphics.sliderPref("uiEdgePadding", 0, 0, 100, s -> s + "px", s -> {
              if(ui != null){
                  ui.updateMargins();
-@@ -507,6 +507,8 @@ public class SettingsMenuDialog extends BaseDialog{
+@@ -508,6 +508,8 @@ public class SettingsMenuDialog extends BaseDialog{
          graphics.checkPref("destroyedblocks", true);
          graphics.checkPref("blockstatus", false);
          graphics.checkPref("playerchat", true);
@@ -1724,7 +1724,7 @@ index b1b3056fa7641eb818ed7767928f4d35f5c343ea..56ce3929f3ad7ba2def21f2e509bf5e6
          if(!mobile){
              graphics.checkPref("coreitems", true);
          }
-@@ -516,14 +518,14 @@ public class SettingsMenuDialog extends BaseDialog{
+@@ -517,14 +519,14 @@ public class SettingsMenuDialog extends BaseDialog{
              graphics.checkPref("detach-camera", false);
          }
          graphics.checkPref("position", false);
@@ -1790,7 +1790,7 @@ index 02c537de0b4d62800d6b66af0636623a1deac703..c901fbb481ea2b15a55deef2e0086ece
          //special case for 'clear' command
          if(message.equals("clear")){
 diff --git a/core/src/mindustry/ui/fragments/HudFragment.java b/core/src/mindustry/ui/fragments/HudFragment.java
-index 85b879a1397c5a20e4963c468861f931c07b2de8..9e2a7f27122cad788056c3ad6154107f65633fff 100644
+index 19bbb615d71d906c779848af2e111754fdc3c570..efb4960580c0d1dfe7199dd69e66f57ae9243b26 100644
 --- a/core/src/mindustry/ui/fragments/HudFragment.java
 +++ b/core/src/mindustry/ui/fragments/HudFragment.java
 @@ -31,10 +31,12 @@ import mindustry.net.Packets.*;

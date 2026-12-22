@@ -111,10 +111,10 @@ index b732a03240a7f935ff435db272336f01d8e64d9a..541a0f9c8baf44ce9ed8595901c706a4
              if(mode == placing && block != null){ //touch up while placing, place everything in selection
                  if(input.keyDown(Binding.boost)){
 diff --git a/core/src/mindustry/input/InputHandler.java b/core/src/mindustry/input/InputHandler.java
-index 8047d4354bdbf1cce941f9bf96bca52857038d01..1ba7256ebde565e11895c73fa82afd64a1caadb1 100644
+index 132cb0656b1ff90d0222b3c192fa634b846decba..098759bf2a6f06dd2135f858d3bb0fb015484fb3 100644
 --- a/core/src/mindustry/input/InputHandler.java
 +++ b/core/src/mindustry/input/InputHandler.java
-@@ -2282,6 +2282,7 @@ public abstract class InputHandler implements InputProcessor, GestureListener{
+@@ -2309,6 +2309,7 @@ public abstract class InputHandler implements InputProcessor, GestureListener{
      }
  
      public boolean canShoot(){
@@ -122,7 +122,7 @@ index 8047d4354bdbf1cce941f9bf96bca52857038d01..1ba7256ebde565e11895c73fa82afd64
          return block == null && !onConfigurable() && !isDroppingItem() && !player.unit().activelyBuilding() &&
          !(player.unit() instanceof Mechc && player.unit().isFlying()) && !player.unit().mining() && !commandMode;
      }
-@@ -2331,6 +2332,7 @@ public abstract class InputHandler implements InputProcessor, GestureListener{
+@@ -2358,6 +2359,7 @@ public abstract class InputHandler implements InputProcessor, GestureListener{
      }
  
      public void rebuildArea(int x1, int y1, int x2, int y2){

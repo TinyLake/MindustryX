@@ -141,7 +141,7 @@ index adc6bae120e57474c9ddb2e4079a25290c3f976c..a1c78b23837a9be77b1f81a5f4e3bc5f
  
      @Override
 diff --git a/core/src/mindustry/world/Build.java b/core/src/mindustry/world/Build.java
-index 7036ba204fb24d19716ba6bf8b0a9a87ee567484..053cbaf9aad0b90503a21a0c06f4472e64258641 100644
+index 7f014f2d4c3a6cbdf784320b454eb62e1b8d1a35..d280e56463e555f42b607a7116e951e3531f85a1 100644
 --- a/core/src/mindustry/world/Build.java
 +++ b/core/src/mindustry/world/Build.java
 @@ -15,6 +15,7 @@ import mindustry.gen.*;

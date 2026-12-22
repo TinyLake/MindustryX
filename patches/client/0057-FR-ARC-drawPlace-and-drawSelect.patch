@@ -121,7 +121,7 @@ index 098e6c9ce61c19459b264505f562350d76a90ee7..c5efaa8a67ec99bdc2ca69d9fedb63c3
          indexer.eachBlock(player.team(), x * tilesize + offset, y * tilesize + offset, range, other -> other.block.canOverdrive, other -> Drawf.selected(other, Tmp.c1.set(baseColor).a(Mathf.absin(4f, 1f))));
      }
 diff --git a/core/src/mindustry/world/blocks/defense/turrets/Turret.java b/core/src/mindustry/world/blocks/defense/turrets/Turret.java
-index 74dbd7598312a8252ceafbed63699681832dde4a..db333f0ddbf66c99deebd6abad4e262942b8111e 100644
+index d35fecc66704053e6136b3a76d66bc13b44cc7a8..99209ee3b6bdab7fcb20a753fd997058d6088518 100644
 --- a/core/src/mindustry/world/blocks/defense/turrets/Turret.java
 +++ b/core/src/mindustry/world/blocks/defense/turrets/Turret.java
 @@ -31,6 +31,7 @@ import mindustry.world.*;
@@ -147,7 +147,7 @@ index 74dbd7598312a8252ceafbed63699681832dde4a..db333f0ddbf66c99deebd6abad4e2629
  
      public static abstract class AmmoEntry{
 diff --git a/core/src/mindustry/world/blocks/production/BeamDrill.java b/core/src/mindustry/world/blocks/production/BeamDrill.java
-index 839b23a763a157631db88137c2fc59e54e112abd..4e5018ffc79fbdf2f7d5b4e10acfae10e258ad2c 100644
+index ca08469a92430aac69b09f22365df1c801417494..693c7a12b18bd3aec1f8c98d336750347e84823f 100644
 --- a/core/src/mindustry/world/blocks/production/BeamDrill.java
 +++ b/core/src/mindustry/world/blocks/production/BeamDrill.java
 @@ -180,14 +180,10 @@ public class BeamDrill extends Block{
@@ -218,7 +218,7 @@ index 060fe7e067d6b60b59e40e9b140983010b5eaed7..409bf59efb6e32df64b609bfaf91ebc6
          returnItem = null;
          returnCount = 0;
 diff --git a/core/src/mindustry/world/blocks/storage/CoreBlock.java b/core/src/mindustry/world/blocks/storage/CoreBlock.java
-index 515a52e4553b55b5dd1f5d93f133d1eac6b356ce..00907c37e865e35de74e430ea6082f1f09043ab3 100644
+index de18604afcd8c4871ce3b614961bedd3dffcd23b..27b81bec22775866fb92a3f508c3823a08d6a181 100644
 --- a/core/src/mindustry/world/blocks/storage/CoreBlock.java
 +++ b/core/src/mindustry/world/blocks/storage/CoreBlock.java
 @@ -103,6 +103,7 @@ public class CoreBlock extends StorageBlock{

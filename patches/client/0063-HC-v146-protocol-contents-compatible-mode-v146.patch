@@ -79,10 +79,10 @@ index 2917de338876ff5ddeb4b694a0e7cdcc7d047e57..66d94e9e5495bc48909344f93981cb50
              netClient.byteStream.setBytes(data);
              DataInputStream input = netClient.dataStream;
 diff --git a/core/src/mindustry/io/SaveVersion.java b/core/src/mindustry/io/SaveVersion.java
-index a3e521b89453a016c12965c898554ecb3ea5ad94..89c3432c87e2c26cee1415397a4df69b81ebfb03 100644
+index 4da1d366d94876700df97f166795769b5563b0e0..12b4df9fca3b6dad31999f7efc2909ae06cb1318 100644
 --- a/core/src/mindustry/io/SaveVersion.java
 +++ b/core/src/mindustry/io/SaveVersion.java
-@@ -681,4 +681,26 @@ public abstract class SaveVersion extends SaveFileReader{
+@@ -690,4 +690,26 @@ public abstract class SaveVersion extends SaveFileReader{
              }
          }
      }
@@ -110,10 +110,10 @@ index a3e521b89453a016c12965c898554ecb3ea5ad94..89c3432c87e2c26cee1415397a4df69b
 +    }
  }
 diff --git a/core/src/mindustry/io/TypeIO.java b/core/src/mindustry/io/TypeIO.java
-index 9fcb7ba9fa5b466b8be97cc01f7ae322440c2129..7959d66562250368d4b819f5f8881b3869f068d8 100644
+index 4d38b360761399c021d52d4ed96c4ab7c726b848..ebff48690fd6036fab36244db3ae07e43ae59d4c 100644
 --- a/core/src/mindustry/io/TypeIO.java
 +++ b/core/src/mindustry/io/TypeIO.java
-@@ -29,6 +29,7 @@ import mindustry.ui.builder.UiBuilder.*;
+@@ -30,6 +30,7 @@ import mindustry.ui.builder.UiBuilder.*;
  import mindustry.world.*;
  import mindustry.world.blocks.*;
  import mindustry.world.blocks.payloads.*;
@@ -121,7 +121,7 @@ index 9fcb7ba9fa5b466b8be97cc01f7ae322440c2129..7959d66562250368d4b819f5f8881b38
  
  import java.io.*;
  import java.nio.*;
-@@ -87,7 +88,10 @@ public class TypeIO{
+@@ -88,7 +89,10 @@ public class TypeIO{
          }else if(object instanceof Content map){
              write.b(contentType);
              write.b((byte)map.getContentType().ordinal());
@@ -133,7 +133,7 @@ index 9fcb7ba9fa5b466b8be97cc01f7ae322440c2129..7959d66562250368d4b819f5f8881b38
          }else if(object instanceof IntSeq arr){
              if(arr.size > maxArraySize) throw new ArcRuntimeException("Array size too large: " + arr.size);
              write.b(intSeqType);
-@@ -576,7 +580,15 @@ public class TypeIO{
+@@ -577,7 +581,15 @@ public class TypeIO{
      }
  
      public static void writeBlock(Writes write, Block block){
@@ -150,7 +150,7 @@ index 9fcb7ba9fa5b466b8be97cc01f7ae322440c2129..7959d66562250368d4b819f5f8881b38
      }
  
      public static Block readBlock(Reads read){
-@@ -651,7 +663,7 @@ public class TypeIO{
+@@ -652,7 +664,7 @@ public class TypeIO{
          write.b(plan.breaking ? (byte)1 : 0);
          write.i(Point2.pack(plan.x, plan.y));
          if(!plan.breaking){

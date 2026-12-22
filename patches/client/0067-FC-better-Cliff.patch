@@ -13,7 +13,7 @@ Content-Transfer-Encoding: 8bit
  2 files changed, 17 insertions(+), 2 deletions(-)
 
 diff --git a/core/src/mindustry/content/Blocks.java b/core/src/mindustry/content/Blocks.java
-index 080e9b91590398f55926ec351dbe7ec97104d0b7..46627103cb75f3c1d1f440f745b1cf27928d2838 100644
+index b4294ced3649c525cc9e32fe003bb19b7a0a455c..5da9fad66fc65b1516eb00552de5c8eb72d9699f 100644
 --- a/core/src/mindustry/content/Blocks.java
 +++ b/core/src/mindustry/content/Blocks.java
 @@ -197,7 +197,6 @@ public class Blocks{

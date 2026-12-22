@@ -7,8 +7,8 @@ Subject: [PATCH] HR: RenderExt
  core/src/mindustry/core/Renderer.java            | 3 ++-
  core/src/mindustry/graphics/BlockRenderer.java   | 4 ++++
  core/src/mindustry/graphics/OverlayRenderer.java | 3 ++-
- core/src/mindustry/input/InputHandler.java       | 5 +++++
- 4 files changed, 13 insertions(+), 2 deletions(-)
+ core/src/mindustry/input/InputHandler.java       | 6 ++++++
+ 4 files changed, 14 insertions(+), 2 deletions(-)
 
 diff --git a/core/src/mindustry/core/Renderer.java b/core/src/mindustry/core/Renderer.java
 index f5a96394bf587d9284cadcb116e50b04bddc4138..6a5ce2a23f6e9ac4ca9f87a4c5fe3c9e8320aa3a 100644
@@ -82,10 +82,18 @@ index fc78befd4ceaaf8a21c9876c0c9bc353ce10a017..8485423ac3471b446624788ac41be654
                     build.drawDisabled();
                  }
 diff --git a/core/src/mindustry/input/InputHandler.java b/core/src/mindustry/input/InputHandler.java
-index e907cc1d275e231a6a4a7b76dbbf802eb33ea7c7..bfacbe41733b5c13a980bae7cacf6508c363f3fb 100644
+index c30b69c9e9a5597900003ccc0a646bcd22c32607..572d3fc3d935fe12bdd3be89735fd459ab9e893f 100644
 --- a/core/src/mindustry/input/InputHandler.java
 +++ b/core/src/mindustry/input/InputHandler.java
-@@ -361,6 +361,11 @@ public abstract class InputHandler implements InputProcessor, GestureListener{
+@@ -41,6 +41,7 @@ import mindustry.world.blocks.distribution.*;
+ import mindustry.world.blocks.payloads.*;
+ import mindustry.world.blocks.storage.*;
+ import mindustry.world.meta.*;
++import mindustryX.features.*;
+ 
+ import java.util.*;
+ 
+@@ -360,6 +361,11 @@ public abstract class InputHandler implements InputProcessor, GestureListener{
                          ai.group = null;
                      }
  
@@ -94,6 +102,6 @@ index e907cc1d275e231a6a4a7b76dbbf802eb33ea7c7..bfacbe41733b5c13a980bae7cacf6508
 +                        if(control.input.selectedUnits.contains(unit)) RenderExt.onRtsRemoveUnit(player, unit);
 +                    }
 +
-                     toAdd.add(unit);
+                     queued.ids.add(id);
+                     queued.units.add(unit);
                  }
-             }

@@ -68,10 +68,10 @@ index 2ccd5bf36b35365a1987b9eb726245ec3fd80ee5..b6efc744fe0dbc03d0c879a3d8a6b0de
                  result = e;
                  cdist = cost;
 diff --git a/core/src/mindustry/entities/bullet/BulletType.java b/core/src/mindustry/entities/bullet/BulletType.java
-index eb5f8fa5c8e921bb7f381d2e71150fd058464abc..03f8a8d4ba5d03a82514de5af633118bd2aaf5dd 100644
+index edf4c2021b68f97dc343b82bef7d49507b4a7a03..4ee4f9f08c94ec4df095737b9766ffd421e2a126 100644
 --- a/core/src/mindustry/entities/bullet/BulletType.java
 +++ b/core/src/mindustry/entities/bullet/BulletType.java
-@@ -744,6 +744,7 @@ public class BulletType extends Content implements Cloneable{
+@@ -747,6 +747,7 @@ public class BulletType extends Content implements Cloneable{
          }
      }
  
@@ -79,7 +79,7 @@ index eb5f8fa5c8e921bb7f381d2e71150fd058464abc..03f8a8d4ba5d03a82514de5af633118b
      public void updateHoming(Bullet b){
          if(homingPower > 0.0001f && b.time >= homingDelay){
              float realAimX = b.aimX < 0 ? b.x : b.aimX;
-@@ -756,13 +757,18 @@ public class BulletType extends Content implements Cloneable{
+@@ -759,13 +760,18 @@ public class BulletType extends Content implements Cloneable{
                  target = b.aimTile.build;
              }else if(heals()){
                  //home in on allies if possible

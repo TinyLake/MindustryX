@@ -19,22 +19,23 @@ way-zer <himc.wicp@gmail.com> on 2024/7/1
  1 file changed, 63 insertions(+), 25 deletions(-)
 
 diff --git a/core/src/mindustry/ui/dialogs/SettingsMenuDialog.java b/core/src/mindustry/ui/dialogs/SettingsMenuDialog.java
-index cd1c72229dfee74a283e97a27c8f4b2aedaffe6d..eec97c1a3433ea772705b191e890880887eab8df 100644
+index bf1f0412e36a47ec7810986bb2c016d87bc2ef15..2ceb14385b022878477318f52b473bc2da37cd4c 100644
 --- a/core/src/mindustry/ui/dialogs/SettingsMenuDialog.java
 +++ b/core/src/mindustry/ui/dialogs/SettingsMenuDialog.java
-@@ -21,9 +21,11 @@ import mindustry.core.*;
+@@ -21,10 +21,12 @@ import mindustry.core.*;
  import mindustry.ctype.*;
  import mindustry.game.EventType.*;
  import mindustry.gen.*;
 +import mindustry.graphics.*;
  import mindustry.input.*;
+ import mindustry.mod.data.*;
  import mindustry.type.*;
  import mindustry.ui.*;
 +import mindustryX.*;
  
  import java.io.*;
  import java.util.zip.*;
-@@ -52,10 +54,7 @@ public class SettingsMenuDialog extends BaseDialog{
+@@ -53,10 +55,7 @@ public class SettingsMenuDialog extends BaseDialog{
          cont.add(main = new SettingsTable());
          shouldPause = true;
  
@@ -46,7 +47,7 @@ index cd1c72229dfee74a283e97a27c8f4b2aedaffe6d..eec97c1a3433ea772705b191e8908808
  
          int[] lastRebuildSize = {Core.graphics.getWidth(), Core.graphics.getHeight()};
          onResize(() -> {
-@@ -344,14 +343,6 @@ public class SettingsMenuDialog extends BaseDialog{
+@@ -345,14 +344,6 @@ public class SettingsMenuDialog extends BaseDialog{
          menu.button("@settings.game", Icon.settings, style, isize, () -> visible(0)).marginLeft(marg).row();
          menu.button("@settings.graphics", Icon.image, style, isize, () -> visible(1)).marginLeft(marg).row();
          menu.button("@settings.sound", Icon.volumeUp, style, isize, () -> visible(2)).marginLeft(marg).row();
@@ -61,7 +62,7 @@ index cd1c72229dfee74a283e97a27c8f4b2aedaffe6d..eec97c1a3433ea772705b191e8908808
          int i = 4;
          for(var cat : categories){
              int index = i;
-@@ -362,6 +353,14 @@ public class SettingsMenuDialog extends BaseDialog{
+@@ -363,6 +354,14 @@ public class SettingsMenuDialog extends BaseDialog{
              }
              i++;
          }
@@ -76,7 +77,7 @@ index cd1c72229dfee74a283e97a27c8f4b2aedaffe6d..eec97c1a3433ea772705b191e8908808
      }
  
      void addSettings(){
-@@ -648,13 +647,13 @@ public class SettingsMenuDialog extends BaseDialog{
+@@ -657,13 +656,13 @@ public class SettingsMenuDialog extends BaseDialog{
      private void visible(int index){
          prefs.clearChildren();
  
@@ -92,7 +93,7 @@ index cd1c72229dfee74a283e97a27c8f4b2aedaffe6d..eec97c1a3433ea772705b191e8908808
      }
  
      @Override
-@@ -696,22 +695,37 @@ public class SettingsMenuDialog extends BaseDialog{
+@@ -705,22 +704,37 @@ public class SettingsMenuDialog extends BaseDialog{
              table = new SettingsTable();
              builder.get(table);
          }
@@ -131,7 +132,7 @@ index cd1c72229dfee74a283e97a27c8f4b2aedaffe6d..eec97c1a3433ea772705b191e8908808
          }
  
          public SliderSetting sliderPref(String name, int def, int min, int max, StringProcessor s){
-@@ -730,47 +744,56 @@ public class SettingsMenuDialog extends BaseDialog{
+@@ -739,47 +753,56 @@ public class SettingsMenuDialog extends BaseDialog{
              SliderSetting res;
              list.add(res = new SliderSetting(name, def, min, max, step, s, changed));
              settings.defaults(name, def);
@@ -195,7 +196,7 @@ index cd1c72229dfee74a283e97a27c8f4b2aedaffe6d..eec97c1a3433ea772705b191e8908808
              clearChildren();
  
              for(Setting setting : list){
-@@ -784,6 +807,7 @@ public class SettingsMenuDialog extends BaseDialog{
+@@ -793,6 +816,7 @@ public class SettingsMenuDialog extends BaseDialog{
                  }
                  rebuild();
              }).margin(14).width(240f).pad(6);
@@ -203,7 +204,7 @@ index cd1c72229dfee74a283e97a27c8f4b2aedaffe6d..eec97c1a3433ea772705b191e8908808
          }
  
          public abstract static class Setting{
-@@ -870,6 +894,20 @@ public class SettingsMenuDialog extends BaseDialog{
+@@ -879,6 +903,20 @@ public class SettingsMenuDialog extends BaseDialog{
              }
          }
  
@@ -224,7 +225,7 @@ index cd1c72229dfee74a283e97a27c8f4b2aedaffe6d..eec97c1a3433ea772705b191e8908808
          public static class TextSetting extends Setting{
              String def;
              Cons<String> changed;
-@@ -893,9 +931,9 @@ public class SettingsMenuDialog extends BaseDialog{
+@@ -902,9 +940,9 @@ public class SettingsMenuDialog extends BaseDialog{
                      }
                  });
  

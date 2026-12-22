@@ -64,7 +64,7 @@ index 18556f89b7a170f23e8c73192443dfe61a7fb9aa..02d4ae1bda4f2c6836f5147a62811923
      }
  
 diff --git a/gradle.properties b/gradle.properties
-index e7d1456ea4268875c66737c97db1cf58949ed37f..6e76c6191e778fda93ef9669f02ff20c4c624d2c 100644
+index d60224e1f17cdc8b01a664692c5e19b2d75f181b..ef57d64bcb20d65434769e31fd2c26db570dbf72 100644
 --- a/gradle.properties
 +++ b/gradle.properties
 @@ -18,7 +18,7 @@ kapt.use.worker.api=true

@@ -39,10 +39,10 @@ index a458479282395d0521a511480d0be59c7d191938..eb890fbbbf6988b538b95a85b78033ac
          });
  
 diff --git a/core/src/mindustry/io/TypeIO.java b/core/src/mindustry/io/TypeIO.java
-index 71ba5bac52cd148cd479293424cc95265a7649a3..9fcb7ba9fa5b466b8be97cc01f7ae322440c2129 100644
+index 92d195279c8e0479b178e9b108ba99c2a0ffbc0b..4d38b360761399c021d52d4ed96c4ab7c726b848 100644
 --- a/core/src/mindustry/io/TypeIO.java
 +++ b/core/src/mindustry/io/TypeIO.java
-@@ -494,7 +494,7 @@ public class TypeIO{
+@@ -495,7 +495,7 @@ public class TypeIO{
              netClient.addRemovedEntity(entity.id());
          }
  
@@ -52,10 +52,10 @@ index 71ba5bac52cd148cd479293424cc95265a7649a3..9fcb7ba9fa5b466b8be97cc01f7ae322
  
      public static void writeUnit(Writes write, Unit unit){
 diff --git a/core/src/mindustry/net/ArcNetProvider.java b/core/src/mindustry/net/ArcNetProvider.java
-index a7853a7fbdf1d79c643fd516ed315520f9e16261..616e9c3e423ec447be628e9bc0affe5cbe674fbd 100644
+index 19f1f88264c0ab5824bd0922513b20abc05bf60b..c9e7789639f758b5c8468d471a7b610887080ec4 100644
 --- a/core/src/mindustry/net/ArcNetProvider.java
 +++ b/core/src/mindustry/net/ArcNetProvider.java
-@@ -513,7 +513,7 @@ public class ArcNetProvider implements NetProvider{
+@@ -528,7 +528,7 @@ public class ArcNetProvider implements NetProvider{
              }else{
                  //read length int, followed by compressed lz4 data
                  Packet packet = Net.newPacket(id);

@@ -9,7 +9,7 @@ Subject: [PATCH] OC: no bullet create when hidden
  2 files changed, 3 insertions(+), 1 deletion(-)
 
 diff --git a/core/src/mindustry/entities/bullet/BulletType.java b/core/src/mindustry/entities/bullet/BulletType.java
-index 03f8a8d4ba5d03a82514de5af633118bd2aaf5dd..b2f5a2734800838164a0d41e91399bb57389c1c8 100644
+index 4ee4f9f08c94ec4df095737b9766ffd421e2a126..831de3aa82f326bdfee25fa382f34664b569a367 100644
 --- a/core/src/mindustry/entities/bullet/BulletType.java
 +++ b/core/src/mindustry/entities/bullet/BulletType.java
 @@ -24,6 +24,7 @@ import mindustry.graphics.*;
@@ -20,7 +20,7 @@ index 03f8a8d4ba5d03a82514de5af633118bd2aaf5dd..b2f5a2734800838164a0d41e91399bb5
  
  import static mindustry.Vars.*;
  
-@@ -931,6 +932,7 @@ public class BulletType extends Content implements Cloneable{
+@@ -934,6 +935,7 @@ public class BulletType extends Content implements Cloneable{
          @Nullable Entityc owner, @Nullable Entityc shooter, Team team, float x, float y, float angle, float damage, float velocityScl,
          float lifetimeScl, Object data, @Nullable Mover mover, float aimX, float aimY, @Nullable Teamc target
      ){

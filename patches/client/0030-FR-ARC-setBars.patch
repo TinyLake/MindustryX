@@ -263,7 +263,7 @@ index 4ca81e9d207911d98c105acf14a75463bc0a9207..fad9b5eed6fe9b641d1b8802a7111af6
      }
  }
 diff --git a/core/src/mindustry/world/blocks/defense/turrets/Turret.java b/core/src/mindustry/world/blocks/defense/turrets/Turret.java
-index af98c295d01ce4222331ab8ace5c48e4ba20a4ea..74dbd7598312a8252ceafbed63699681832dde4a 100644
+index 64f02942837874367e00c8d6e91e1f6407c24004..d35fecc66704053e6136b3a76d66bc13b44cc7a8 100644
 --- a/core/src/mindustry/world/blocks/defense/turrets/Turret.java
 +++ b/core/src/mindustry/world/blocks/defense/turrets/Turret.java
 @@ -7,6 +7,7 @@ import arc.graphics.*;
@@ -423,7 +423,7 @@ index d51b499ada81b87f856860fa837d3fb835ce3b31..54de9855471f9025694affbd5c512d04
              () -> entity.productionEfficiency));
          }
 diff --git a/core/src/mindustry/world/blocks/production/BeamDrill.java b/core/src/mindustry/world/blocks/production/BeamDrill.java
-index 7d571d071abaa9e263a33dff128d118822d738a1..839b23a763a157631db88137c2fc59e54e112abd 100644
+index d234d3d97af135f270300dfdb0bdf68244ba7aba..ca08469a92430aac69b09f22365df1c801417494 100644
 --- a/core/src/mindustry/world/blocks/production/BeamDrill.java
 +++ b/core/src/mindustry/world/blocks/production/BeamDrill.java
 @@ -91,7 +91,7 @@ public class BeamDrill extends Block{
@@ -553,7 +553,7 @@ index e4112dc3d4ea8f049cac352407d380f15d3f97e8..23391501e20e8cf94e55a56a2e9a1202
          new Bar(
              () -> e.unit() == null ? "[lightgray]" + Iconc.cancel :
 diff --git a/core/src/mindustry/world/blocks/units/UnitAssembler.java b/core/src/mindustry/world/blocks/units/UnitAssembler.java
-index 1e7b517766f92784116fea428a590b030f127ebb..ca67494edd76f25b6b61b6cdfb150be55c3f2864 100644
+index 150dd145f49630f2b2c889ac6b3396ce18432003..d44564345c201c0cb2d54d5bc7ef50d5964c1589 100644
 --- a/core/src/mindustry/world/blocks/units/UnitAssembler.java
 +++ b/core/src/mindustry/world/blocks/units/UnitAssembler.java
 @@ -125,10 +125,9 @@ public class UnitAssembler extends PayloadBlock{
