@@ -51,7 +51,8 @@ public class Dps {
             for(var dest : sm.dest){
                 sum += shots(dest);
             }
-            return sum *= shots(sm.source);
+            sum *= shots(sm.source);
+            return sum;
         }
         return pattern.shots;
     }
