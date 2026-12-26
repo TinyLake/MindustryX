@@ -8,12 +8,12 @@ Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
 ---
- .../blocks/defense/turrets/ContinuousLiquidTurret.java      | 2 +-
- .../world/blocks/defense/turrets/ContinuousTurret.java      | 2 +-
- .../world/blocks/defense/turrets/PayloadAmmoTurret.java     | 2 +-
- .../mindustry/world/blocks/defense/turrets/PowerTurret.java | 2 +-
- core/src/mindustry/world/meta/StatValues.java               | 6 ++++++
- 5 files changed, 10 insertions(+), 4 deletions(-)
+ .../turrets/ContinuousLiquidTurret.java       |  2 +-
+ .../defense/turrets/ContinuousTurret.java     |  2 +-
+ .../defense/turrets/PayloadAmmoTurret.java    |  2 +-
+ .../blocks/defense/turrets/PowerTurret.java   |  2 +-
+ core/src/mindustry/world/meta/StatValues.java | 22 ++++++++++++-------
+ 5 files changed, 18 insertions(+), 12 deletions(-)
 
 diff --git a/core/src/mindustry/world/blocks/defense/turrets/ContinuousLiquidTurret.java b/core/src/mindustry/world/blocks/defense/turrets/ContinuousLiquidTurret.java
 index 3c7586f4e016fc1c0fdc562b3ad4bbed97ac5a60..744600bb1a7a38f4714ab755fcd134f29b625e15 100644
@@ -68,14 +68,59 @@ index 945976e559dfe3b099dd7fe6a09ef5732d2312a6..581b80a7ec726698bfdcadda79a158ba
  
      public void limitRange(float margin){
 diff --git a/core/src/mindustry/world/meta/StatValues.java b/core/src/mindustry/world/meta/StatValues.java
-index 853c6d02094d6d6b1f24c3862ce1b54a9cbb3267..350f4e74943d9bbd2a141863efe1e30581467e64 100644
+index 853c6d02094d6d6b1f24c3862ce1b54a9cbb3267..df001e625140269176313d077f52857f64498371 100644
 --- a/core/src/mindustry/world/meta/StatValues.java
 +++ b/core/src/mindustry/world/meta/StatValues.java
+@@ -729,19 +729,19 @@ public class StatValues{
+         return ammo(map, false, showUnit, null);
+     }
+ 
+-    public static <T extends UnlockableContent> StatValue ammo(ObjectMap<T, BulletType> map, String blockName){
+-        return ammo(map, false, false, blockName);
++    public static <T extends UnlockableContent> StatValue ammo(ObjectMap<T, BulletType> map, String name){
++        return ammo(map, false, false, name);
+     }
+ 
+-    public static <T extends UnlockableContent> StatValue ammo(ObjectMap<T, BulletType> map, boolean showUnit, String blockName){
+-        return ammo(map, false, showUnit, blockName);
++    public static <T extends UnlockableContent> StatValue ammo(ObjectMap<T, BulletType> map, boolean showUnit, String name){
++        return ammo(map, false, showUnit, name);
+     }
+ 
+     public static <T extends UnlockableContent> StatValue ammo(ObjectMap<T, BulletType> map, boolean nested, boolean showUnit){
+         return ammo(map, nested, showUnit, null);
+     }
+ 
+-    public static <T extends UnlockableContent> StatValue ammo(ObjectMap<T, BulletType> map, boolean nested, boolean showUnit, @Nullable String blockName){
++    public static <T extends UnlockableContent> StatValue ammo(ObjectMap<T, BulletType> map, boolean nested, boolean showUnit, @Nullable String name){
+         return table -> {
+ 
+             table.row();
+@@ -755,7 +755,7 @@ public class StatValues{
+                 BulletType type = map.get(t);
+ 
+                 if(type.spawnUnit != null && type.spawnUnit.weapons.size > 0){
+-                    ammo(ObjectMap.of(t, type.spawnUnit.weapons.first().bullet), nested, false, blockName).display(table);
++                    ammo(ObjectMap.of(t, type.spawnUnit.weapons.first().bullet), nested, false, name).display(table);
+                     continue;
+                 }
+ 
+@@ -775,8 +775,8 @@ public class StatValues{
+                         bt.row();
+                     }
+ 
+-                    if(blockName != null && t != null){
+-                        tableInfo(bt, "block." + blockName + "." + t.name + ".info");
++                    if(name != null && t != null){
++                        tableInfo(bt, "block." + name + "." + t.name + ".info");
+                         bt.row();
+                     }
+ 
 @@ -1007,6 +1007,12 @@ public class StatValues{
                          bt.add(coll);
                      }
  
-+                    Turret turret = blockName != null && Vars.content.block(blockName) instanceof Turret tur ? tur : null;
++                    Turret turret = name != null && Vars.content.block(name) instanceof Turret tur ? tur : null;
 +                    if(turret != null){
 +                        bt.row();
 +                        bt.add("[lightgray]" + Core.bundle.get("stat.estimate_dps") + ":[accent] " + Dps.estimateDps(type, turret));
