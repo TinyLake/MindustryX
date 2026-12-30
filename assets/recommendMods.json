@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026/11/27 23:45",
+  "lastUpdated": "2026/12/30 10:47",
   "modRecommend": [
     {
       "repo": "eb-wilson/toomanyitems",
@@ -44,6 +44,10 @@
     {
       "repo": "dustdustry/patcheditor",
       "reason": "以可视化的GUI界面编辑DP\n附带DP条目意思查询"
+    },
+    {
+      "repo": "713712/schematictidy",
+      "reason": "Schematic Tidy，隐藏蓝图界面中的重复蓝图与空标签\n只隐藏不删除任何蓝图文件，纯客户端；"
     }
   ]
 }
